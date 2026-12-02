@@ -2,215 +2,251 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Monitoring Listrik Token GA</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      margin: 0;
-      padding: 20px;
-      color: #172033;
-    }
-    main {
-      max-width: 850px;
-      margin: auto;
-    }
-    h1 { font-size: 24px; }
-    .card {
-      background: white;
-      padding: 18px;
-      margin: 15px 0;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #0001;
-    }
-    label {
-      display: block;
-      margin: 12px 0 5px;
-      font-weight: bold;
-    }
-    input, select, button {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 15px;
-    }
-    button {
-      background: #1769aa;
-      color: white;
-      border: 0;
-      cursor: pointer;
-      margin-top: 15px;
-    }
-    .result {
-      background: #eaf4ff;
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-    .muted { color: #64748b; font-size: 13px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; }
-    th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Listrik Token GA</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;color:#222}
+header{background:#17365d;color:white;padding:20px}
+main{max-width:950px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+h2{margin-top:0;color:#17365d}
+input,select,button{box-sizing:border-box;width:100%;padding:11px;margin:6px 0 14px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+button{background:#17365d;color:white;border:0;cursor:pointer;font-weight:bold}
+button.secondary{background:#687789}
+button.danger{background:#a83232}
+label{font-size:14px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#edf2f7}
+.tablewrap{overflow-x:auto}
+.small{font-size:13px;color:#666}
+.hidden{display:none}
+.result{background:#edf4fb;padding:12px;border-radius:7px;margin:8px 0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:10px}}
+</style>
 </head>
 <body>
+<header>
+<h2 style="color:white;margin:0">MONITORING LISTRIK TOKEN GA</h2>
+<div>PT Unitama Sarimas</div>
+</header>
+
 <main>
-  <h1>Monitoring Listrik Token GA</h1>
-  <p>PT Unitama Sarimas</p>
+<section class="card" id="loginBox">
+<h2>Login Pengguna</h2>
+<label>Email</label>
+<input type="email" id="email" placeholder="Masukkan email">
+<label>Password</label>
+<input type="password" id="password" placeholder="Masukkan password">
+<button id="loginBtn">LOGIN</button>
+<p id="loginMsg" class="small"></p>
+</section>
 
-  <section class="card">
-    <h3>Input Pemakaian Listrik</h3>
+<section id="appBox" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<div><b>Monitoring Listrik GA</b><div class="small" id="userEmail"></div></div>
+<button class="secondary" id="logoutBtn" style="width:auto">Logout</button>
+</div>
+</div>
 
-    <label>Tanggal pencatatan</label>
-    <input type="date" id="tanggal">
+<div class="card">
+<h2>Input Catatan Listrik</h2>
+<label>Tanggal Pencatatan</label>
+<input type="date" id="tanggal">
 
-    <label>Meteran</label>
-    <select id="meter">
-      <option value="1">Meteran 1 - 542103005872</option>
-      <option value="2">Meteran 2 - 54210043147</option>
-    </select>
+<label>Meteran</label>
+<select id="meter">
+<option value="Meteran 1">Meteran 1 - 14355740284</option>
+<option value="Meteran 2">Meteran 2 - 24324819093</option>
+</select>
 
-    <label>Saldo awal (kWh)</label>
-    <input type="number" id="awal" step="0.01" placeholder="Contoh: 500">
+<div class="grid">
+<div>
+<label>Saldo Awal (kWh)</label>
+<input type="number" id="awal" min="0" step="0.01" placeholder="Contoh: 500">
+</div>
+<div>
+<label>Pembelian Token (Rp)</label>
+<input type="number" id="pembelian" min="0" placeholder="Contoh: 1000000">
+</div>
+<div>
+<label>Token Masuk Aktual (kWh)</label>
+<input type="number" id="token" min="0" step="0.01" placeholder="Contoh: 676">
+</div>
+<div>
+<label>Saldo Akhir (kWh)</label>
+<input type="number" id="akhir" min="0" step="0.01" placeholder="Saldo setelah pemakaian">
+</div>
+</div>
 
-    <label>Pembelian token (Rp)</label>
-    <input type="number" id="rupiah" placeholder="Contoh: 1000000">
+<div class="result" id="hasil">
+Saldo setelah token: 0 kWh<br>
+Pemakaian: 0 kWh<br>
+Biaya pemakaian: Rp0<br>
+Estimasi nilai saldo akhir: Rp0
+</div>
+<button id="saveBtn">SIMPAN CATATAN</button>
+<p id="saveMsg" class="small"></p>
+</div>
 
-    <label>Token masuk aktual (kWh)</label>
-    <input type="number" id="token" step="0.01" placeholder="Masukkan kWh dari meter/bukti token">
-
-    <label>Saldo akhir (kWh)</label>
-    <input type="number" id="akhir" step="0.01" placeholder="Contoh: 650">
-
-    <div class="result" id="hasil">
-      Pemakaian: - kWh<br>
-      Estimasi biaya: -
-    </div>
-
-    <button onclick="simpan()">Simpan Pencatatan</button>
-    <p class="muted">Catatan: data versi awal ini tersimpan di browser/perangkat yang digunakan.</p>
-  </section>
-
-  <section class="card">
-    <h3>Riwayat Pencatatan</h3>
-    <button onclick="unduh()">Download CSV</button>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tanggal</th><th>Meter</th><th>Saldo Awal</th>
-            <th>Token Masuk</th><th>Saldo Akhir</th><th>Pemakaian</th>
-            <th>Biaya</th>
-          </tr>
-        </thead>
-        <tbody id="riwayat"></tbody>
-      </table>
-    </div>
-  </section>
+<div class="card">
+<h2>Riwayat Pencatatan</h2>
+<button class="secondary" id="refreshBtn">MUAT ULANG DATA</button>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>Tanggal</th><th>Meteran</th><th>Saldo Awal</th>
+<th>Token Masuk</th><th>Saldo Akhir</th><th>Pemakaian</th>
+<th>Biaya</th>
+</tr></thead>
+<tbody id="riwayat">
+<tr><td colspan="7">Memuat data...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
 </main>
 
-<script>
-  const tarif = {
-    1: 1479,
-    2: 1000000 / 676
-  };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+ getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+ getFirestore, collection, addDoc, getDocs, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-  let data = JSON.parse(localStorage.getItem("catatanListrik") || "[]");
+const firebaseConfig = {
+ apiKey: "AIzaSyCP5K5y8hKVlFdlHjBNcoeB3HO_FAP9SY2k",
+ authDomain: "monitoring-listrik-ga.firebaseapp.com",
+ projectId: "monitoring-listrik-ga",
+ storageBucket: "monitoring-listrik-ga.firebasestorage.app",
+ messagingSenderId: "1061509003369",
+ appId: "1:1061509003369:web:fbff4860b49d23a2550af8",
+ measurementId: "G-VTP3V07MYJ"
+};
 
-  function rupiah(nilai) {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency", currency: "IDR",
-      maximumFractionDigits: 0
-    }).format(nilai);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const rupiah = n => new Intl.NumberFormat("id-ID",{
+ style:"currency",currency:"IDR",maximumFractionDigits:0
+}).format(n || 0);
+const angka = id => Number($(id).value || 0);
+const tarif = 1000000 / 676;
+
+function hitung(){
+ const saldoToken = angka("awal") + angka("token");
+ const pemakaian = saldoToken - angka("akhir");
+ const biaya = pemakaian * tarif;
+ const estimasi = angka("akhir") * tarif;
+ $("hasil").innerHTML =
+ `Saldo setelah token: <b>${saldoToken.toFixed(2)} kWh</b><br>
+ Pemakaian: <b>${pemakaian.toFixed(2)} kWh</b><br>
+ Biaya pemakaian: <b>${rupiah(biaya)}</b><br>
+ Estimasi nilai saldo akhir: <b>${rupiah(estimasi)}</b>`;
+ return {saldoToken,pemakaian,biaya,estimasi};
+}
+
+["awal","token","akhir"].forEach(id => $(id).addEventListener("input",hitung));
+
+$("tanggal").value = new Date().toLocaleDateString("en-CA");
+
+$("loginBtn").addEventListener("click",async()=>{
+ $("loginMsg").textContent = "Sedang login...";
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+  $("loginMsg").textContent = "";
+ }catch(e){
+  $("loginMsg").textContent = "Login gagal: " + e.message;
+ }
+});
+
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+
+onAuthStateChanged(auth,user=>{
+ $("loginBox").classList.toggle("hidden",!!user);
+ $("appBox").classList.toggle("hidden",!user);
+ if(user){
+  $("userEmail").textContent = user.email;
+  muatData();
+ }
+});
+
+$("saveBtn").addEventListener("click",async()=>{
+ const user = auth.currentUser;
+ if(!user) return;
+ const {saldoToken,pemakaian,biaya,estimasi} = hitung();
+
+ if(!$("tanggal").value || !$("awal").value || !$("token").value || !$("akhir").value){
+  $("saveMsg").textContent = "Lengkapi tanggal, saldo awal, token masuk, dan saldo akhir.";
+  return;
+ }
+ if(pemakaian < 0){
+  $("saveMsg").textContent = "Saldo akhir tidak boleh lebih besar dari saldo setelah token.";
+  return;
+ }
+
+ $("saveBtn").disabled = true;
+ $("saveMsg").textContent = "Menyimpan data...";
+ try{
+  await addDoc(collection(db,"catatanListrik"),{
+   tanggal:$("tanggal").value,
+   meter:$("meter").value,
+   nomorMeter:$("meter").value === "Meteran 1" ? "14355740284" : "24324819093",
+   saldoAwal:angka("awal"),
+   pembelian:angka("pembelian"),
+   tokenMasuk:angka("token"),
+   saldoSetelahToken:saldoToken,
+   saldoAkhir:angka("akhir"),
+   pemakaian,
+   tarif,
+   biayaPemakaian:biaya,
+   estimasiSaldo:estimasi,
+   dibuatOleh:user.email,
+   dibuatPada:serverTimestamp()
+  });
+  $("saveMsg").textContent = "Catatan berhasil disimpan ke database online.";
+  ["awal","pembelian","token","akhir"].forEach(id=>$(id).value="");
+  hitung();
+  await muatData();
+ }catch(e){
+  $("saveMsg").textContent = "Gagal menyimpan: " + e.message;
+ }
+ $("saveBtn").disabled = false;
+});
+
+async function muatData(){
+ $("riwayat").innerHTML = "<tr><td colspan='7'>Memuat...</td></tr>";
+ try{
+  const snap = await getDocs(collection(db,"catatanListrik"));
+  const data = snap.docs.map(d=>d.data());
+  data.sort((a,b)=>(b.tanggal||"").localeCompare(a.tanggal||""));
+  if(!data.length){
+   $("riwayat").innerHTML = "<tr><td colspan='7'>Belum ada catatan.</td></tr>";
+   return;
   }
-
-  function hitung() {
-    const meter = document.getElementById("meter").value;
-    const awal = Number(document.getElementById("awal").value);
-    const token = Number(document.getElementById("token").value);
-    const akhir = Number(document.getElementById("akhir").value);
-    const tersedia = awal + token;
-    const pakai = tersedia - akhir;
-    const biaya = pakai * tarif[meter];
-
-    document.getElementById("hasil").innerHTML =
-      "Saldo setelah token: " + tersedia.toFixed(2) + " kWh<br>" +
-      "Pemakaian: " + pakai.toFixed(2) + " kWh<br>" +
-      "Estimasi biaya: " + rupiah(biaya);
-  }
-
-  ["meter", "awal", "token", "akhir"].forEach(id =>
-    document.getElementById(id).addEventListener("input", hitung)
-  );
-
-  function simpan() {
-    const tanggal = document.getElementById("tanggal").value;
-    const meter = document.getElementById("meter").value;
-    const awal = Number(document.getElementById("awal").value);
-    const rupiahBeli = Number(document.getElementById("rupiah").value);
-    const token = Number(document.getElementById("token").value);
-    const akhir = Number(document.getElementById("akhir").value);
-
-    if (!tanggal || !awal || !token || !akhir) {
-      alert("Lengkapi tanggal, saldo awal, token masuk, dan saldo akhir.");
-      return;
-    }
-
-    const pakai = awal + token - akhir;
-    if (pakai < 0) {
-      alert("Saldo akhir tidak boleh lebih besar dari saldo setelah token.");
-      return;
-    }
-
-    data.push({
-      tanggal, meter, awal, rupiahBeli, token, akhir,
-      pakai, biaya: pakai * tarif[meter]
-    });
-
-    localStorage.setItem("catatanListrik", JSON.stringify(data));
-    tampil();
-    alert("Pencatatan berhasil disimpan.");
-  }
-
-  function tampil() {
-    document.getElementById("riwayat").innerHTML = data.map(d =>
-      `<tr>
-        <td>${d.tanggal}</td>
-        <td>Meteran ${d.meter}</td>
-        <td>${d.awal}</td>
-        <td>${d.token}</td>
-        <td>${d.akhir}</td>
-        <td>${d.pakai.toFixed(2)}</td>
-        <td>${rupiah(d.biaya)}</td>
-      </tr>`
-    ).join("");
-  }
-
-  function unduh() {
-    const header = ["Tanggal","Meter","Saldo Awal","Pembelian Rp",
-      "Token kWh","Saldo Akhir","Pemakaian","Biaya"];
-    const rows = data.map(d => [
-      d.tanggal,d.meter,d.awal,d.rupiahBeli,d.token,
-      d.akhir,d.pakai,d.biaya
-    ]);
-    const csv = [header,...rows].map(r =>
-      r.map(v => `"${v}"`).join(",")
-    ).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;"
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "monitoring-listrik.csv";
-    a.click();
-  }
-
-  tampil();
+  $("riwayat").innerHTML = data.map(d=>`
+   <tr>
+   <td>${d.tanggal||"-"}</td>
+   <td>${d.meter||"-"}</td>
+   <td>${Number(d.saldoAwal||0).toFixed(2)}</td>
+   <td>${Number(d.tokenMasuk||0).toFixed(2)}</td>
+   <td>${Number(d.saldoAkhir||0).toFixed(2)}</td>
+   <td>${Number(d.pemakaian||0).toFixed(2)}</td>
+   <td>${rupiah(d.biayaPemakaian)}</td>
+   </tr>`).join("");
+ }catch(e){
+  $("riwayat").innerHTML = `<tr><td colspan="7">Gagal memuat data: ${e.message}</td></tr>`;
+ }
+}
+$("refreshBtn").addEventListener("click",muatData);
 </script>
 </body>
 </html>
