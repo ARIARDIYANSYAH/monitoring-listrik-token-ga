@@ -1,74 +1,148 @@
+async function seedInitial() {
 
-async function seedInitial(){
-  // Membuat data meteran awal jika belum tersedia
-  if(isAdmin && meters.length === 0){
+  // =====================================
+  // 1. MEMBUAT DATA METERAN AWAL
+  // =====================================
+  if (isAdmin && meters.length === 0) {
+
     const initial = [
       {
-        id:"meter_1",
-        name:"Meteran 1",
-        customerId:"542103005872",
-        meterNumber:"14355740284",
-        tariff:1479,
-        active:true
+        id: "meter_1",
+        name: "Meteran 1",
+        customerId: "542103005872",
+        meterNumber: "14355740284",
+        tariff: 1479,
+        active: true
       },
       {
-        id:"meter_2",
-        name:"Meteran 2",
-        customerId:"54210043147",
-        meterNumber:"24324819093",
-        tariff:1479,
-        active:true
+        id: "meter_2",
+        name: "Meteran 2",
+        customerId: "54210043147",
+        meterNumber: "24324819093",
+        tariff: 1479,
+        active: true
       }
     ];
 
-    for(const m of initial){
-      await setDoc(doc(db,"electric_meters",m.id),{
+    for (const m of initial) {
+      await setDoc(doc(db, "electric_meters", m.id), {
         ...m,
-        createdAt:serverTimestamp(),
-        updatedAt:serverTimestamp()
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       });
     }
   }
 
-  // Membuat data awal pencatatan hanya jika ID belum ada
-  if(isAdmin){
-    const existing = new Set(records.map(r=>r.id));
+  // =====================================
+  // 2. MEMBUAT DATA PENCATATAN AWAL
+  // =====================================
+  if (isAdmin) {
+
+    const existing = new Set(records.map(r => r.id));
 
     const seed = [
-      {id:"seed_m1_20261201",date:"2026-12-01",meterId:"meter_1",opening:512.26,purchase:0,token:0,closing:366.86,notes:""},
-      {id:"seed_m1_20261202",date:"2026-12-02",meterId:"meter_1",opening:366.86,purchase:5000000,token:3380.66,closing:3520.85,notes:"Isi token Rp5 juta"},
-      {id:"seed_m1_20261203",date:"2026-12-03",meterId:"meter_1",opening:3520.85,purchase:0,token:0,closing:null,notes:""},
-      {id:"seed_m2_20261201",date:"2026-12-01",meterId:"meter_2",opening:21.71,purchase:3000000,token:2028,closing:1948.47,notes:"Isi saldo Rp1 juta 3 kali"},
-      {id:"seed_m2_20261202",date:"2026-12-02",meterId:"meter_2",opening:1948.47,purchase:0,token:0,closing:1833.36,notes:""},
-      {id:"seed_m2_20261203",date:"2026-12-03",meterId:"meter_2",opening:1833.36,purchase:0,token:0,closing:null,notes:""}
+      {
+        id: "seed_m1_20261201",
+        date: "2026-12-01",
+        meterId: "meter_1",
+        opening: 512.26,
+        purchase: 0,
+        token: 0,
+        closing: 366.86,
+        notes: ""
+      },
+      {
+        id: "seed_m1_20261202",
+        date: "2026-12-02",
+        meterId: "meter_1",
+        opening: 366.86,
+        purchase: 5000000,
+        token: 3380.66,
+        closing: 3520.85,
+        notes: "Isi token Rp5 juta"
+      },
+      {
+        id: "seed_m1_20261203",
+        date: "2026-12-03",
+        meterId: "meter_1",
+        opening: 3520.85,
+        purchase: 0,
+        token: 0,
+        closing: null,
+        notes: ""
+      },
+      {
+        id: "seed_m2_20261201",
+        date: "2026-12-01",
+        meterId: "meter_2",
+        opening: 21.71,
+        purchase: 3000000,
+        token: 2028,
+        closing: 1948.47,
+        notes: "Isi saldo Rp1 juta 3 kali"
+      },
+      {
+        id: "seed_m2_20261202",
+        date: "2026-12-02",
+        meterId: "meter_2",
+        opening: 1948.47,
+        purchase: 0,
+        token: 0,
+        closing: 1833.36,
+        notes: ""
+      },
+      {
+        id: "seed_m2_20261203",
+        date: "2026-12-03",
+        meterId: "meter_2",
+        opening: 1833.36,
+        purchase: 0,
+        token: 0,
+        closing: null,
+        notes: ""
+      }
     ];
 
-    for(const r of seed){
-      if(!existing.has(r.id)){
+    for (const r of seed) {
+
+      // Jangan membuat data duplikat
+      if (!existing.has(r.id)) {
+
         const usage = r.closing === null
           ? null
           : r.opening + r.token - r.closing;
 
-        await setDoc(doc(db,"monitoring_records",r.id),{
+        await setDoc(doc(db, "monitoring_records", r.id), {
           ...r,
-          usage,
-          cost:usage === null ? null : usage * 1479,
-          createdBy:currentUser.uid,
-          createdByEmail:currentUser.email,
-          createdAt:serverTimestamp(),
-          updatedAt:serverTimestamp(),
-          isDeleted:false
+          usage: usage,
+          cost: usage === null ? null : usage * 1479,
+          createdBy: currentUser.uid,
+          createdByEmail: currentUser.email,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          isDeleted: false
         });
       }
     }
   }
-} // PENUTUP FUNGSI seedInitial WAJIB ADA
+}
 
-function renderAll(){
+
+// =====================================
+// 3. MENAMPILKAN SELURUH DATA APLIKASI
+// =====================================
+function renderAll() {
+
   fillSelects();
+
   renderDashboard();
+
   renderRecords();
+
   renderReport();
+
   renderMeters();
+
   renderActivities();
+
 }
