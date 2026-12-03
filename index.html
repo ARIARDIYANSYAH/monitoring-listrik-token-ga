@@ -12,17 +12,10 @@
 
 <style>
 :root{
- --navy:#102a43;
- --blue:#1769aa;
- --cyan:#eaf4fb;
- --bg:#f4f7fb;
- --ink:#243447;
- --muted:#718096;
- --line:#e3eaf1;
- --white:#fff;
- --red:#c53030;
- --green:#16845b;
- --shadow:0 8px 24px #102a4310;
+ --navy:#102a43;--blue:#1769aa;--cyan:#eaf4fb;
+ --bg:#f4f7fb;--ink:#243447;--muted:#718096;
+ --line:#e3eaf1;--white:#fff;--red:#c53030;
+ --green:#16845b;--shadow:0 8px 24px #102a4310;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
@@ -49,6 +42,7 @@ header small{color:#c8d8e7}
 .field input,.field select,.field textarea{
  border:1px solid #d6e0e9;border-radius:8px;padding:11px;background:#fff;color:var(--ink);width:100%
 }
+.field input[readonly]{background:#f1f5f9;color:#536579;font-weight:700}
 .field textarea{min-height:70px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
@@ -79,10 +73,7 @@ td .actions{display:flex;gap:5px}
 .dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
 .dashboard-heading h3{margin:0;color:var(--navy);font-size:17px}
 .meter-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:15px;margin:14px 0 20px}
-.meter-card{
- background:#fff;border:1px solid var(--line);border-radius:16px;
- padding:18px;box-shadow:var(--shadow);min-width:0
-}
+.meter-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
 .meter-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .meter-card h3{margin:0;color:var(--navy);font-size:17px}
 .meter-number{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.7;overflow-wrap:anywhere}
@@ -105,10 +96,39 @@ td .actions{display:flex;gap:5px}
 .chart-wrap{position:relative;height:260px;width:100%}
 .chart-filter{max-width:230px}
 .info-box{background:#f5f8fb;border:1px solid var(--line);padding:14px;border-radius:11px;line-height:1.7}
+.level-pill{display:inline-block;padding:6px 10px;border-radius:30px;font-size:11px;font-weight:800}
+.level-aman{background:#e7f7ef;color:#16845b}
+.level-waspada{background:#fff7df;color:#946200}
+.level-kritis{background:#fff0f0;color:#c53030}
+.level-darurat{background:#8b1e1e;color:#fff}
+.balance-level{margin-top:14px;padding:13px;border-radius:11px;border:1px solid var(--line);background:#fff}
+.balance-level.kritis{background:#fff5f5;border-color:#ffcaca}
+.balance-level.darurat{background:#8b1e1e;border-color:#8b1e1e;color:#fff}
+.balance-level.waspada{background:#fffaf0;border-color:#f5df9b}
+.balance-title{font-size:11px;font-weight:800;margin-bottom:7px}
+.balance-amount{font-size:21px;font-weight:800}
+.balance-progress{height:9px;background:#e8edf2;border-radius:20px;overflow:hidden;margin-top:10px}
+.balance-progress-fill{height:100%;border-radius:20px}
+.fill-aman{background:#16845b}
+.fill-waspada{background:#d69e2e}
+.fill-kritis{background:#e05252}
+.fill-darurat{background:#8b1e1e}
+.level-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 18px}
+.level-summary-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;box-shadow:var(--shadow)}
+.level-summary-item small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.level-summary-item strong{display:block;font-size:23px;margin-top:6px}
+.alert-item{padding:12px;border-radius:10px;margin-top:8px;background:#fff0f0;border:1px solid #ffd0d0;color:#9b2c2c}
+.alert-item.waspada{background:#fff8e8;border-color:#f3dfaa;color:#805b00}
+.alert-item strong{display:block;margin-bottom:4px}
+.dashboard-extra{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin:15px 0}
 @media(max-width:900px){
  .cards{grid-template-columns:repeat(2,1fr)}
  .grid2{grid-template-columns:1fr}
  .formgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+ .level-summary{grid-template-columns:repeat(2,1fr)}
+ .dashboard-extra{grid-template-columns:1fr}
 }
 @media(max-width:520px){
  .cards{grid-template-columns:1fr 1fr;gap:8px}
@@ -172,11 +192,11 @@ td .actions{display:flex;gap:5px}
 
  <div class="filters card">
   <div class="field">
-   <label>Dari tanggal</label>
+   <label>Dari tanggal laporan</label>
    <input type="date" id="dateFrom">
   </div>
   <div class="field">
-   <label>Sampai tanggal</label>
+   <label>Sampai tanggal laporan</label>
    <input type="date" id="dateTo">
   </div>
   <button id="applyFilter">Tampilkan</button>
@@ -184,6 +204,37 @@ td .actions{display:flex;gap:5px}
  </div>
 
  <div id="lowAlert"></div>
+
+ <div class="level-summary">
+  <div class="level-summary-item"><small>AMAN</small><strong id="countAman" style="color:#16845b">0</strong><span class="small muted">Meteran</span></div>
+  <div class="level-summary-item"><small>WASPADA</small><strong id="countWaspada" style="color:#946200">0</strong><span class="small muted">Meteran</span></div>
+  <div class="level-summary-item"><small>KRITIS</small><strong id="countKritis" style="color:#c53030">0</strong><span class="small muted">Meteran</span></div>
+  <div class="level-summary-item"><small>DARURAT</small><strong id="countDarurat" style="color:#8b1e1e">0</strong><span class="small muted">Meteran</span></div>
+ </div>
+
+ <div class="dashboard-extra">
+  <div class="card">
+   <div class="topline">
+    <h3 class="section-title">Peringatan Saldo Token</h3>
+    <span class="pill">Monitoring otomatis</span>
+   </div>
+   <div id="balanceAlerts"><div class="empty">Memuat status saldo...</div></div>
+  </div>
+  <div class="card">
+   <h3 class="section-title">Status Kondisi Meteran</h3>
+   <div class="field">
+    <label>Filter berdasarkan level saldo</label>
+    <select id="levelFilter">
+     <option value="all">Semua Level</option>
+     <option value="AMAN">AMAN</option>
+     <option value="WASPADA">WASPADA</option>
+     <option value="KRITIS">KRITIS</option>
+     <option value="DARURAT">DARURAT</option>
+    </select>
+   </div>
+   <div id="levelFilterResult" class="small muted">Pilih level untuk melihat meteran.</div>
+  </div>
+ </div>
 
  <div class="dashboard-heading">
   <h3>Ringkasan Umum</h3>
@@ -263,16 +314,12 @@ td .actions{display:flex;gap:5px}
       <option value="all">Semua Meteran</option>
      </select>
     </div>
-    <div class="chart-wrap">
-     <canvas id="usageChart"></canvas>
-    </div>
+    <div class="chart-wrap"><canvas id="usageChart"></canvas></div>
    </div>
 
    <div class="card chart-card">
     <h3 class="section-title">Perbandingan Pemakaian per Meteran</h3>
-    <div class="chart-wrap">
-     <canvas id="compareChart"></canvas>
-    </div>
+    <div class="chart-wrap"><canvas id="compareChart"></canvas></div>
    </div>
   </div>
 
@@ -285,19 +332,22 @@ td .actions{display:flex;gap:5px}
    <div class="card">
     <h3 class="section-title">Informasi Perhitungan</h3>
     <div class="info-box small">
-     <b>1. Pemakaian aktual</b><br>
+     <b>1. Sistem pembacaan pagi</b><br>
+     Saldo yang dibaca pagi ini menjadi saldo akhir untuk tanggal laporan kemarin. Saldo awal otomatis mengambil saldo akhir hari sebelumnya.<br><br>
+
+     <b>2. Pemakaian aktual</b><br>
      Saldo awal + token masuk − saldo akhir.<br><br>
 
-     <b>2. Biaya pemakaian</b><br>
+     <b>3. Biaya pemakaian</b><br>
      Pemakaian aktual × tarif meteran.<br><br>
 
-     <b>3. Rata-rata harian</b><br>
+     <b>4. Rata-rata harian</b><br>
      Total pemakaian dibagi jumlah catatan dengan saldo akhir yang sudah diisi.<br><br>
 
-     <b>4. Estimasi bulan depan</b><br>
+     <b>5. Estimasi bulan depan</b><br>
      Rata-rata pemakaian harian selama 30 hari kalender terakhir × jumlah hari kalender bulan berikutnya.<br><br>
 
-     <b>5. Estimasi anggaran</b><br>
+     <b>6. Estimasi anggaran</b><br>
      Estimasi kWh bulan depan × tarif masing-masing meteran.
     </div>
     <p class="small muted">
@@ -310,15 +360,21 @@ td .actions{display:flex;gap:5px}
  <section id="inputPage" class="page hidden">
   <div class="card">
    <div class="topline">
-    <h3 class="section-title">Input Pencatatan Harian</h3>
-    <span class="pill">Periode 08.00–08.00</span>
+    <h3 class="section-title">Input Pembacaan Saldo Pagi</h3>
+    <span class="pill">Pagi ke pagi</span>
    </div>
 
    <form id="recordForm">
     <input type="hidden" id="recordId">
+
+    <div class="info-box small" style="margin-bottom:14px">
+     <b>Cukup input saldo kWh satu kali setiap pagi.</b><br>
+     Angka saldo yang dibaca pagi ini akan menjadi saldo akhir untuk tanggal laporan kemarin. Saldo awal dan pemakaian dihitung otomatis.
+    </div>
+
     <div class="formgrid">
      <div class="field">
-      <label>Tanggal pencatatan</label>
+      <label>Tanggal pembacaan pagi ini</label>
       <input type="date" id="rDate" required>
      </div>
      <div class="field">
@@ -326,27 +382,23 @@ td .actions{display:flex;gap:5px}
       <select id="rMeter" required></select>
      </div>
      <div class="field">
-      <label>Saldo awal (kWh)</label>
+      <label>Saldo awal hari sebelumnya (kWh)</label>
       <input type="number" id="rOpening" step="0.01" min="0" required>
      </div>
      <div class="field">
-      <label>Pembelian token (Rp)</label>
-      <input type="number" id="rPurchase" step="1" min="0" value="0" required>
+      <label>Pembelian token selama periode (Rp)</label>
+      <input type="number" id="rPurchase" step="1" min="0" value="0">
      </div>
      <div class="field">
       <label>Token masuk aktual (kWh)</label>
       <input type="number" id="rToken" step="0.01" min="0" value="0">
      </div>
      <div class="field">
-      <label>Saldo setelah token (kWh)</label>
-      <input type="text" id="rAfter" readonly>
+      <label>Saldo akhir hari sebelumnya (kWh)</label>
+      <input type="number" id="rClosing" step="0.01" min="0" required placeholder="Masukkan saldo meteran pagi ini">
      </div>
      <div class="field">
-      <label>Saldo akhir (kWh)</label>
-      <input type="number" id="rClosing" step="0.01" min="0" placeholder="Kosongkan jika belum dicatat">
-     </div>
-     <div class="field">
-      <label>Pemakaian (kWh) otomatis</label>
+      <label>Pemakaian otomatis (kWh)</label>
       <input type="text" id="rUsage" readonly>
      </div>
      <div class="field">
@@ -354,12 +406,14 @@ td .actions{display:flex;gap:5px}
       <input type="text" id="rCost" readonly>
      </div>
     </div>
+
     <div class="field">
      <label>Keterangan</label>
-     <textarea id="rNotes" placeholder="Contoh: isi token Rp5 juta"></textarea>
+     <textarea id="rNotes" placeholder="Contoh: pengisian token Rp5 juta"></textarea>
     </div>
+
     <div class="right">
-     <button type="submit" id="saveRecord">Simpan Pencatatan</button>
+     <button type="submit" id="saveRecord">Simpan Pembacaan Pagi</button>
      <button type="button" id="cancelEdit" class="btn-light hidden">Batal Edit</button>
     </div>
     <p id="calcInfo" class="small muted"></p>
@@ -479,6 +533,12 @@ function localDate(d=new Date()){
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
+function addDays(dateString,days){
+ const d=new Date(dateString+"T00:00:00");
+ d.setDate(d.getDate()+days);
+ return localDate(d);
+}
+
 const today=localDate();
 $("rDate").value=today;
 
@@ -547,70 +607,149 @@ function getMeterStats(meter,referenceDate){
  const last7=valid.filter(r=>r.date>=last7Start);
 
  const avg30=last30.length
-  ?last30.reduce((s,r)=>s+getUsage(r),0)/last30.length
-  :0;
+  ?last30.reduce((s,r)=>s+getUsage(r),0)/last30.length:0;
 
  const avg7=last7.length
-  ?last7.reduce((s,r)=>s+getUsage(r),0)/last7.length
-  :0;
+  ?last7.reduce((s,r)=>s+getUsage(r),0)/last7.length:0;
 
  const month=nextMonthInfo(referenceDate);
  const estimatedKwh=avg30*month.days;
  const estimatedCost=estimatedKwh*tariff(meter.id);
-
  const latest=valid.length?valid[valid.length-1]:null;
 
  return {
   valid,last30,last7,avg30,avg7,
-  days:month.days,
-  monthLabel:month.label,
-  estimatedKwh,estimatedCost,
-  latest,
+  days:month.days,monthLabel:month.label,
+  estimatedKwh,estimatedCost,latest,
   coverage:last30.length
  };
 }
 
+/* SISTEM SALDO PAGI KE PAGI */
+
+function getPreviousReading(meterId,reportDate){
+ const previousDate=addDays(reportDate,-1);
+
+ return records.find(r=>
+  r.meterId===meterId &&
+  r.date===previousDate &&
+  r.closing!==null &&
+  r.closing!==undefined &&
+  r.closing!==""
+ )||null;
+}
+
+function getRecordForReportDate(meterId,reportDate){
+ return records.find(r=>
+  r.meterId===meterId&&r.date===reportDate
+ )||null;
+}
+
+function prepareDailyInput(){
+ const readingDate=$("rDate").value;
+ const meterId=$("rMeter").value;
+
+ if(!readingDate||!meterId)return;
+
+ const reportDate=addDays(readingDate,-1);
+ const existing=getRecordForReportDate(meterId,reportDate);
+ const previous=getPreviousReading(meterId,reportDate);
+
+ if(previous){
+  $("rOpening").value=Number(previous.closing).toFixed(2);
+  $("rOpening").readOnly=true;
+  $("calcInfo").textContent=
+   "Saldo awal otomatis mengambil saldo akhir tanggal "+
+   previous.date+". Tanggal laporan: "+reportDate+".";
+ }else if(existing){
+  $("rOpening").value=Number(existing.opening||0).toFixed(2);
+  $("rOpening").readOnly=true;
+  $("calcInfo").textContent=
+   "Menggunakan saldo awal dari pencatatan yang sudah ada. Tanggal laporan: "+reportDate+".";
+ }else{
+  $("rOpening").value="";
+  $("rOpening").readOnly=false;
+  $("calcInfo").textContent=
+   "Pembacaan pertama: masukkan saldo awal sebagai saldo acuan. Tanggal laporan: "+reportDate+".";
+ }
+
+ if(!$("recordId").value){
+  if(existing){
+   $("rPurchase").value=Number(existing.purchase||0);
+   $("rToken").value=Number(existing.token||0);
+   $("rClosing").value=existing.closing??"";
+   $("rNotes").value=existing.notes||"";
+   $("calcInfo").textContent+=" Data tanggal ini sudah ada dan akan diperbarui.";
+  }else{
+   $("rPurchase").value=0;
+   $("rToken").value=0;
+   $("rClosing").value="";
+   $("rNotes").value="";
+  }
+ }
+
+ calcPreview();
+}
+
 function calcPreview(){
- const o=Number($("rOpening").value)||0;
+ const o=$("rOpening").value===""?null:Number($("rOpening").value);
  const t=Number($("rToken").value)||0;
  const c=$("rClosing").value===""?null:Number($("rClosing").value);
- const after=o+t;
+ const meterId=$("rMeter").value;
 
- $("rAfter").value=num(after);
+ if(o===null){
+  $("rUsage").value="";
+  $("rCost").value="";
+  $("calcInfo").textContent="Masukkan saldo awal sebagai saldo acuan pencatatan pertama.";
+  return;
+ }
 
  if(c===null){
   $("rUsage").value="";
   $("rCost").value="";
-  $("calcInfo").textContent="Saldo akhir belum diisi. Pemakaian dan biaya akan dihitung setelah saldo akhir dicatat.";
+  $("calcInfo").textContent=
+   "Saldo awal: "+num(o)+" kWh. Masukkan saldo meteran pagi ini untuk menghitung pemakaian.";
+  return;
+ }
+
+ const u=o+t-c;
+
+ $("rUsage").value=num(u);
+ $("rCost").value=money(u*tariff(meterId));
+
+ if(u<0){
+  $("calcInfo").textContent=
+   "PERIKSA SALDO: hasil pemakaian negatif. Pastikan saldo awal, token masuk, dan saldo pagi ini benar.";
  }else{
-  const u=after-c;
-  $("rUsage").value=num(u);
-  $("rCost").value=money(u*tariff($("rMeter").value));
-  $("calcInfo").textContent=u<0
-   ?"Periksa kembali saldo: hasil pemakaian negatif."
-   :"Estimasi saldo rupiah: "+money(c*tariff($("rMeter").value));
+  const reportDate=addDays($("rDate").value,-1);
+  $("calcInfo").textContent=
+   "Tanggal laporan: "+reportDate+
+   " | Saldo awal: "+num(o)+" kWh"+
+   " | Saldo akhir: "+num(c)+" kWh"+
+   " | Pemakaian: "+num(u)+" kWh"+
+   " | Estimasi nilai saldo akhir: "+money(c*tariff(meterId));
  }
 }
 
-["rOpening","rToken","rClosing","rMeter"].forEach(id=>{
+["rOpening","rToken","rClosing"].forEach(id=>{
  $(id).addEventListener("input",calcPreview);
 });
 
-$("rPurchase").addEventListener("input",()=>{
- const t=Number($("rPurchase").value)||0;
- if(!$("recordId").value){
-  $("rToken").value=(t/tariff($("rMeter").value)).toFixed(2);
-  calcPreview();
- }
-});
+$("rDate").addEventListener("change",prepareDailyInput);
+$("rMeter").addEventListener("change",prepareDailyInput);
 
-$("rMeter").addEventListener("change",()=>{
+$("rPurchase").addEventListener("input",()=>{
+ const purchase=Number($("rPurchase").value)||0;
+
  if(!$("recordId").value){
-  const t=Number($("rPurchase").value)||0;
-  $("rToken").value=(t/tariff($("rMeter").value)).toFixed(2);
+  $("rToken").value=purchase>0
+   ?(purchase/tariff($("rMeter").value)).toFixed(2)
+   :"0";
  }
  calcPreview();
 });
+
+/* FIREBASE DATA */
 
 function writeLog(action,detail){
  return addDoc(collection(db,"activity_logs"),{
@@ -672,11 +811,11 @@ async function seedInitial(){
     });
    }
   }
- }
 }
 
 function renderAll(){
  fillSelects();
+ prepareDailyInput();
  renderDashboard();
  renderRecords();
  renderReport();
@@ -714,6 +853,150 @@ function fillSelects(){
  }
 }
 
+/* LEVEL SALDO TOKEN */
+
+const ALERT_LIMITS={
+ aman:500000,
+ waspada:300000,
+ kritis:100000
+};
+
+function getLatestBalance(meterId){
+ const latest=records
+  .filter(r=>r.meterId===meterId&&r.closing!==null&&r.closing!==undefined&&r.closing!=="")
+  .sort((a,b)=>b.date.localeCompare(a.date))[0];
+
+ if(!latest)return null;
+
+ const kwh=Number(latest.closing);
+ const rupiah=kwh*tariff(meterId);
+
+ let level="AMAN";
+ if(rupiah<ALERT_LIMITS.kritis)level="DARURAT";
+ else if(rupiah<ALERT_LIMITS.waspada)level="KRITIS";
+ else if(rupiah<ALERT_LIMITS.aman)level="WASPADA";
+
+ return {kwh,rupiah,level,date:latest.date,record:latest};
+}
+
+function levelClass(level){
+ return {
+  AMAN:"aman",
+  WASPADA:"waspada",
+  KRITIS:"kritis",
+  DARURAT:"darurat"
+ }[level]||"aman";
+}
+
+function balancePercent(rupiah){
+ return Math.max(0,Math.min(100,(rupiah/ALERT_LIMITS.aman)*100));
+}
+
+function renderLowAlert(){
+ const counts={AMAN:0,WASPADA:0,KRITIS:0,DARURAT:0};
+ const alerts=[];
+
+ activeMeters().forEach(m=>{
+  const balance=getLatestBalance(m.id);
+  if(!balance)return;
+
+  counts[balance.level]++;
+  if(balance.level!=="AMAN")alerts.push({meter:m,balance});
+ });
+
+ $("countAman").textContent=counts.AMAN;
+ $("countWaspada").textContent=counts.WASPADA;
+ $("countKritis").textContent=counts.KRITIS;
+ $("countDarurat").textContent=counts.DARURAT;
+
+ const critical=alerts.filter(x=>
+  x.balance.level==="KRITIS"||x.balance.level==="DARURAT"
+ );
+ const warning=alerts.filter(x=>x.balance.level==="WASPADA");
+
+ let html="";
+
+ if(critical.length){
+  html+=`<div class="warning">
+   <b>PERHATIAN — SEGERA LAKUKAN PENGISIAN TOKEN</b>
+   <div style="margin-top:8px">
+    ${critical.map(x=>`
+     <div class="alert-item">
+      <strong>${esc(x.meter.name)} — ${x.balance.level}</strong>
+      Sisa ${num(x.balance.kwh)} kWh (± ${money(x.balance.rupiah)})
+      <br>Tanggal saldo terakhir: ${esc(x.balance.date)}
+     </div>
+    `).join("")}
+   </div>
+  </div>`;
+ }
+
+ if(warning.length){
+  html+=`<div class="alert-item waspada">
+   <strong>WASPADA — SIAPKAN PENGISIAN TOKEN</strong>
+   ${warning.map(x=>`
+    <div style="margin-top:7px">
+     ${esc(x.meter.name)}: ${money(x.balance.rupiah)} (${num(x.balance.kwh)} kWh)
+    </div>
+   `).join("")}
+  </div>`;
+ }
+
+ if(!alerts.length){
+  html=`<div style="padding:13px;background:#e7f7ef;color:#16845b;border-radius:10px">
+   <b>Semua meteran dalam kondisi AMAN.</b>
+   <div class="small" style="margin-top:4px">
+    Belum ada saldo meteran yang masuk level WASPADA, KRITIS, atau DARURAT.
+   </div>
+  </div>`;
+ }
+
+ const noData=activeMeters().filter(m=>!getLatestBalance(m.id));
+ if(noData.length){
+  html+=`<div class="info-box small" style="margin-top:8px">
+   Belum ada saldo tercatat untuk: ${noData.map(m=>esc(m.name)).join(", ")}.
+  </div>`;
+ }
+
+ $("lowAlert").innerHTML=html;
+ $("balanceAlerts").innerHTML=html;
+ renderLevelFilter();
+}
+
+function renderLevelFilter(){
+ const selected=$("levelFilter")?.value||"all";
+ const list=activeMeters()
+  .map(m=>({meter:m,balance:getLatestBalance(m.id)}))
+  .filter(x=>x.balance);
+
+ const filtered=list.filter(x=>
+  selected==="all"||x.balance.level===selected
+ );
+
+ if(!filtered.length){
+  $("levelFilterResult").innerHTML='<div class="empty">Tidak ada meteran pada level ini.</div>';
+  return;
+ }
+
+ $("levelFilterResult").innerHTML=filtered.map(x=>{
+  const b=x.balance;
+  const cls=levelClass(b.level);
+
+  return `
+   <div class="alert-item ${cls}">
+    <strong>${esc(x.meter.name)}</strong>
+    <span class="level-pill level-${cls}">${b.level}</span>
+    <div style="margin-top:7px">${num(b.kwh)} kWh · ${money(b.rupiah)}</div>
+    <div class="small" style="margin-top:4px">Pencatatan terakhir: ${esc(b.date)}</div>
+   </div>
+  `;
+ }).join("");
+}
+
+$("levelFilter").addEventListener("change",renderLevelFilter);
+
+/* DASHBOARD */
+
 function selectedRecords(){
  const from=$("dateFrom").value;
  const to=$("dateTo").value;
@@ -745,10 +1028,6 @@ function renderDashboard(){
   $("dashboardMeter").value==="all"||m.id===$("dashboardMeter").value
  );
 
- const nextInfo=nextMonthInfo(referenceDate);
- $("periodLabel").textContent=
-  `${$("dateFrom").value||"Awal"} s.d. ${referenceDate}`;
-
  let tomorrowTotal=0;
  let budgetTotal=0;
  let hasTomorrow=false;
@@ -769,37 +1048,19 @@ function renderDashboard(){
  $("mTomorrow").textContent=hasTomorrow?num(tomorrowTotal)+" kWh":"Belum cukup data";
  $("mBudget").textContent=hasBudget?money(budgetTotal):"Belum cukup data";
 
+ $("periodLabel").textContent=
+  `${$("dateFrom").value||"Awal"} s.d. ${referenceDate}`;
+
  renderLowAlert();
  renderMeterCards();
  renderMeterSummary();
  renderCharts();
 }
 
-function renderLowAlert(){
- const low=[];
-
- for(const m of activeMeters()){
-  const latest=records
-   .filter(r=>r.meterId===m.id&&getUsage(r)!==null)
-   .sort((a,b)=>b.date.localeCompare(a.date))[0];
-
-  if(latest&&Number(latest.closing)*tariff(m.id)<300000){
-   low.push(
-    `${m.name}: ${num(latest.closing)} kWh (±${money(latest.closing*tariff(m.id))})`
-   );
-  }
- }
-
- $("lowAlert").innerHTML=low.length
-  ?`<div class="warning"><b>Perhatian: saldo diperkirakan di bawah Rp300.000.</b><br>${low.map(esc).join("<br>")}<br>Disarankan melakukan pengisian token.</div>`
-  :"";
-}
-
 function renderMeterCards(){
  const referenceDate=$("dateTo").value||today;
  const from=$("dateFrom").value;
  const to=$("dateTo").value;
-
  const list=activeMeters();
 
  if(!list.length){
@@ -811,6 +1072,7 @@ function renderMeterCards(){
   const period=records.filter(r=>
    r.meterId===m.id&&(!from||r.date>=from)&&(!to||r.date<=to)
   );
+
   const done=completedRecords(period);
   const usage=done.reduce((s,r)=>s+getUsage(r),0);
   const purchase=period.reduce((s,r)=>s+Number(r.purchase||0),0);
@@ -818,17 +1080,15 @@ function renderMeterCards(){
   const avg=done.length?usage/done.length:0;
 
   const stats=getMeterStats(m,referenceDate);
-  const latest=records.filter(r=>
-   r.meterId===m.id&&getUsage(r)!==null
-  ).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const balanceInfo=getLatestBalance(m.id);
+  const balance=balanceInfo?balanceInfo.kwh:null;
+  const currentLevel=balanceInfo?.level||"BELUM ADA DATA";
+  const currentLevelClass=balanceInfo?levelClass(currentLevel):"";
+  const currentRupiah=balanceInfo?balanceInfo.rupiah:0;
+  const currentPercent=balanceInfo?balancePercent(currentRupiah):0;
 
-  const balance=latest?Number(latest.closing):null;
   const coverage=stats.coverage;
-  const confidence=coverage>=20
-   ?"Data cukup baik"
-   :coverage>=7
-    ?"Data masih terbatas"
-    :"Data belum cukup";
+  const confidence=coverage>=20?"Data cukup baik":coverage>=7?"Data masih terbatas":"Data belum cukup";
 
   return `
   <article class="meter-card">
@@ -849,17 +1109,37 @@ function renderMeterCards(){
     <strong>${num(usage)} kWh</strong>
    </div>
 
-   <div class="meter-stats">
+   <div class="balance-level ${currentLevelClass}">
+    <div class="meter-card-top">
+     <div class="balance-title">STATUS SALDO TOKEN SAAT INI</div>
+     ${balanceInfo?`<span class="level-pill level-${currentLevelClass}">${currentLevel}</span>`:'<span class="pill">BELUM ADA DATA</span>'}
+    </div>
+    <div class="balance-amount">${balanceInfo?money(currentRupiah):"Belum ada data"}</div>
+    <div class="small" style="margin-top:4px">
+     ${balanceInfo?num(balanceInfo.kwh)+" kWh tersisa":"Belum ada pencatatan saldo akhir"}
+    </div>
+    ${balanceInfo?`
+     <div class="balance-progress">
+      <div class="balance-progress-fill fill-${currentLevelClass}" style="width:${currentPercent}%"></div>
+     </div>
+     <div class="small" style="margin-top:9px">
+      ${currentLevel==="DARURAT"?"DARURAT: Segera lakukan pengisian token!":currentLevel==="KRITIS"?"KRITIS: Segera lakukan pengisian token.":currentLevel==="WASPADA"?"WASPADA: Siapkan anggaran untuk pengisian token.":"Saldo token dalam kondisi aman."}
+     </div>
+     <div class="small" style="margin-top:6px">Saldo terakhir dicatat: ${esc(balanceInfo.date)}</div>
+    `:""}
+   </div>
+
+   <div class="meter-stats" style="margin-top:15px">
     <div class="meter-stat">
-     <small>Total pembelian token</small>
+     <small>Total pembelian token periode terpilih</small>
      <strong>${money(purchase)}</strong>
     </div>
     <div class="meter-stat">
-     <small>Biaya pemakaian</small>
+     <small>Biaya pemakaian periode terpilih</small>
      <strong>${money(cost)}</strong>
     </div>
     <div class="meter-stat">
-     <small>Rata-rata harian</small>
+     <small>Rata-rata harian periode terpilih</small>
      <strong>${num(avg)} kWh</strong>
     </div>
     <div class="meter-stat">
@@ -908,6 +1188,8 @@ function renderMeterSummary(){
     <th>Biaya</th>
     <th>Rata-rata/hari</th>
     <th>Saldo terakhir</th>
+    <th>Estimasi saldo Rp</th>
+    <th>Level</th>
    </tr>
   </thead>
   <tbody>
@@ -919,8 +1201,7 @@ function renderMeterSummary(){
     const u=d.reduce((s,r)=>s+getUsage(r),0);
     const p=a.reduce((s,r)=>s+Number(r.purchase||0),0);
     const c=d.reduce((s,r)=>s+(getCost(r)||0),0);
-    const last=records.filter(r=>r.meterId===m.id&&getUsage(r)!==null)
-     .sort((x,y)=>y.date.localeCompare(x.date))[0];
+    const last=getLatestBalance(m.id);
 
     return `<tr>
      <td>${esc(m.name)}</td>
@@ -929,7 +1210,9 @@ function renderMeterSummary(){
      <td>${num(u)} kWh</td>
      <td>${money(c)}</td>
      <td>${num(d.length?u/d.length:0)} kWh</td>
-     <td>${last?num(last.closing)+" kWh":"—"}</td>
+     <td>${last?num(last.kwh)+" kWh":"—"}</td>
+     <td>${last?money(last.rupiah):"—"}</td>
+     <td>${last?`<span class="level-pill level-${levelClass(last.level)}">${last.level}</span>`:"—"}</td>
     </tr>`;
    }).join("")}
   </tbody>
@@ -962,9 +1245,7 @@ function renderCharts(){
   }),
   borderColor:["#1769aa","#16845b","#d69e2e","#805ad5","#dd6b20"][i%5],
   backgroundColor:["#1769aa","#16845b","#d69e2e","#805ad5","#dd6b20"][i%5],
-  tension:.3,
-  borderWidth:2,
-  pointRadius:3
+  tension:.3,borderWidth:2,pointRadius:3
  }));
 
  if(usageChart)usageChart.destroy();
@@ -978,7 +1259,7 @@ function renderCharts(){
    plugins:{legend:{position:"bottom"}},
    scales:{
     y:{beginAtZero:true,title:{display:true,text:"kWh"}},
-    x:{title:{display:true,text:"Tanggal"}}
+    x:{title:{display:true,text:"Tanggal laporan"}}
    }
   }
  });
@@ -1007,12 +1288,12 @@ function renderCharts(){
   options:{
    responsive:true,maintainAspectRatio:false,
    plugins:{legend:{display:false}},
-   scales:{
-    y:{beginAtZero:true,title:{display:true,text:"kWh"}}
-   }
+   scales:{y:{beginAtZero:true,title:{display:true,text:"kWh"}}}
   }
  });
 }
+
+/* TABEL DAN LAPORAN */
 
 function rowRecord(r,admin){
  return `<tr>
@@ -1037,7 +1318,7 @@ function rowRecord(r,admin){
 const recordHead=`
 <thead>
 <tr>
- <th>Tanggal</th><th>Meteran</th><th>Saldo Awal</th>
+ <th>Tanggal Laporan</th><th>Meteran</th><th>Saldo Awal</th>
  <th>Pembelian</th><th>Token Masuk</th><th>Saldo Akhir</th>
  <th>Pemakaian</th><th>Biaya</th><th>Keterangan</th><th>Aksi</th>
 </tr>
@@ -1104,6 +1385,8 @@ function renderActivities(){
   :'<div class="empty">Belum ada aktivitas.</div>';
 }
 
+/* NAVIGASI */
+
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>
   p.classList.toggle("hidden",p.id!==id)
@@ -1116,6 +1399,8 @@ function showPage(id){
 document.querySelectorAll(".tab").forEach(b=>{
  b.addEventListener("click",()=>showPage(b.dataset.page));
 });
+
+/* LOGIN */
 
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Memproses...");
@@ -1159,42 +1444,90 @@ onAuthStateChanged(auth,async user=>{
  }
 });
 
+/* SIMPAN PEMBACAAN PAGI */
+
 $("recordForm").onsubmit=async e=>{
  e.preventDefault();
  if(!currentUser)return;
 
  const id=$("recordId").value;
- const date=$("rDate").value;
+ const readingDate=$("rDate").value;
+ const date=addDays(readingDate,-1);
  const meterId=$("rMeter").value;
- const opening=Number($("rOpening").value);
+
+ const opening=$("rOpening").value===""
+  ?null:Number($("rOpening").value);
+
  const purchase=Number($("rPurchase").value)||0;
  const token=Number($("rToken").value)||0;
- const closing=$("rClosing").value===""?null:Number($("rClosing").value);
- const usage=closing===null?null:opening+token-closing;
 
- if(usage!==null&&usage<0){
-  alert("Saldo akhir lebih besar dari saldo setelah token. Periksa kembali angka.");
+ const closing=$("rClosing").value===""
+  ?null:Number($("rClosing").value);
+
+ if(!readingDate||!meterId||opening===null||closing===null){
+  alert("Lengkapi tanggal, meteran, saldo awal, dan saldo kWh pagi ini.");
   return;
+ }
+
+ const usage=opening+token-closing;
+
+ if(usage<0){
+  alert("Saldo akhir lebih besar dari saldo awal + token masuk. Periksa kembali angka.");
+  return;
+ }
+
+ const previous=getPreviousReading(meterId,date);
+
+ if(previous&&Math.abs(Number(previous.closing)-opening)>0.01){
+  alert("Saldo awal tidak sesuai dengan saldo akhir pencatatan sebelumnya. Periksa kembali urutan pencatatan.");
+  return;
+ }
+
+ let existing=null;
+
+ if(id){
+  existing=records.find(r=>r.id===id);
+  if(!isAdmin){
+   alert("Hanya Admin yang dapat mengedit.");
+   return;
+  }
+ }else{
+  existing=getRecordForReportDate(meterId,date);
+
+  if(existing&&getUsage(existing)!==null){
+   const ok=confirm(
+    "Pencatatan tanggal "+date+" sudah ada dan sudah lengkap. Perbarui data tersebut?"
+   );
+   if(!ok)return;
+  }
  }
 
  const data={
   date,meterId,opening,purchase,token,closing,usage,
-  cost:usage===null?null:usage*tariff(meterId),
+  cost:usage*tariff(meterId),
   notes:$("rNotes").value.trim(),
   updatedAt:serverTimestamp()
  };
 
  try{
-  if(id){
-   if(!isAdmin){alert("Hanya Admin yang dapat mengedit.");return;}
-   await updateDoc(doc(db,"monitoring_records",id),data);
-   await writeLog("EDIT PENCATATAN",date+" · "+meterName(meterId));
+  if(existing){
+   await updateDoc(doc(db,"monitoring_records",existing.id),data);
+   await writeLog(
+    "PERBARUI PEMBACAAN PAGI",
+    "Pembacaan "+readingDate+" · Laporan "+date+" · "+meterName(meterId)
+   );
   }else{
    await addDoc(collection(db,"monitoring_records"),{
-    ...data,createdBy:currentUser.uid,createdByEmail:currentUser.email,
-    createdAt:serverTimestamp(),isDeleted:false
+    ...data,
+    createdBy:currentUser.uid,
+    createdByEmail:currentUser.email,
+    createdAt:serverTimestamp(),
+    isDeleted:false
    });
-   await writeLog("INPUT PENCATATAN",date+" · "+meterName(meterId));
+   await writeLog(
+    "INPUT PEMBACAAN PAGI",
+    "Pembacaan "+readingDate+" · Laporan "+date+" · "+meterName(meterId)
+   );
   }
 
   $("recordForm").reset();
@@ -1202,14 +1535,26 @@ $("recordForm").onsubmit=async e=>{
   $("rDate").value=today;
   $("rPurchase").value=0;
   $("rToken").value=0;
+  $("rClosing").value="";
   $("cancelEdit").classList.add("hidden");
 
   await loadData();
-  alert("Pencatatan berhasil disimpan.");
+  prepareDailyInput();
+
+  alert(
+   "Pembacaan pagi berhasil disimpan.\n\n"+
+   "Tanggal laporan: "+date+"\n"+
+   "Saldo awal: "+num(opening)+" kWh\n"+
+   "Saldo akhir: "+num(closing)+" kWh\n"+
+   "Pemakaian: "+num(usage)+" kWh"
+  );
+
  }catch(err){
   alert("Gagal menyimpan: "+err.message);
  }
 };
+
+/* EDIT DAN HAPUS PENCATATAN */
 
 $("recordTable").addEventListener("click",async e=>{
  const edit=e.target.dataset.edit;
@@ -1217,19 +1562,22 @@ $("recordTable").addEventListener("click",async e=>{
 
  if(edit){
   if(!isAdmin)return;
+
   const r=records.find(x=>x.id===edit);
   if(!r)return;
 
   $("recordId").value=r.id;
-  $("rDate").value=r.date;
+  $("rDate").value=addDays(r.date,1);
   $("rMeter").value=r.meterId;
   $("rOpening").value=r.opening;
-  $("rPurchase").value=r.purchase;
-  $("rToken").value=r.token;
+  $("rPurchase").value=r.purchase||0;
+  $("rToken").value=r.token||0;
   $("rClosing").value=r.closing??"";
   $("rNotes").value=r.notes||"";
 
+  $("rOpening").readOnly=true;
   $("cancelEdit").classList.remove("hidden");
+
   calcPreview();
   showPage("inputPage");
   window.scrollTo(0,0);
@@ -1237,6 +1585,7 @@ $("recordTable").addEventListener("click",async e=>{
 
  if(del){
   if(!isAdmin||!confirm("Hapus pencatatan ini? Data akan disembunyikan dari laporan."))return;
+
   try{
    await updateDoc(doc(db,"monitoring_records",del),{
     isDeleted:true,deletedAt:serverTimestamp(),deletedBy:currentUser.uid
@@ -1253,9 +1602,14 @@ $("cancelEdit").onclick=()=>{
  $("recordForm").reset();
  $("recordId").value="";
  $("rDate").value=today;
+ $("rPurchase").value=0;
+ $("rToken").value=0;
+ $("rClosing").value="";
  $("cancelEdit").classList.add("hidden");
- calcPreview();
+ prepareDailyInput();
 };
+
+/* METERAN */
 
 $("meterForm").onsubmit=async e=>{
  e.preventDefault();
@@ -1298,6 +1652,7 @@ $("metersTable").addEventListener("click",async e=>{
 
  if(edit){
   if(!isAdmin)return;
+
   const m=meters.find(x=>x.id===edit);
   if(!m)return;
 
@@ -1313,6 +1668,7 @@ $("metersTable").addEventListener("click",async e=>{
 
  if(status){
   if(!isAdmin)return;
+
   const m=meters.find(x=>x.id===status);
   if(!m)return;
 
@@ -1335,6 +1691,8 @@ $("cancelMeter").onclick=()=>{
  $("cancelMeter").classList.add("hidden");
 };
 
+/* FILTER DASHBOARD */
+
 $("applyFilter").onclick=()=>{
  renderDashboard();
  renderReport();
@@ -1353,9 +1711,11 @@ $("resetFilter").onclick=()=>{
  renderReport();
 };
 
+/* EXPORT CSV */
+
 $("exportCsv").onclick=()=>{
  const rows=[[
-  "Tanggal","Meteran","ID Pelanggan","Nomor Meter",
+  "Tanggal Laporan","Meteran","ID Pelanggan","Nomor Meter",
   "Saldo Awal kWh","Pembelian Rp","Token Masuk kWh",
   "Saldo Akhir kWh","Pemakaian kWh","Biaya Rp","Keterangan"
  ]];
@@ -1381,6 +1741,8 @@ $("exportCsv").onclick=()=>{
  a.click();
  URL.revokeObjectURL(url);
 };
+
+/* PERSIAPAN FORM SAAT PERTAMA KALI DIBUKA */
 </script>
 </body>
 </html>
