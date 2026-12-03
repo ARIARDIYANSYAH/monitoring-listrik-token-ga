@@ -332,6 +332,14 @@ async function refreshData(){
  activities=as.docs.map(d=>({id:d.id,...d.data()}));
  fillMeterOptions(); renderAll();
 }
+  function renderAll(){
+  fillMeterOptions();
+  renderDashboard();
+  renderHistory();
+  renderReport();
+  renderMeters();
+  renderActivities();
+}
 function fillMeterOptions(){
  const opts='<option value="all">Semua Meteran / Gabungan</option>'+meters.filter(m=>m.active!==false).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} – ${esc(m.customerId||"")}</option>`).join("");
  ["dashMeter","historyMeter","reportMeter"].forEach(id=>$(id).innerHTML=opts);
