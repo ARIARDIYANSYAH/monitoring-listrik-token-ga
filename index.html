@@ -412,15 +412,14 @@ async function seedInitial(){
    {id:"seed_m2_20261202",date:"2026-12-02",meterId:"meter_2",opening:1948.47,purchase:0,token:0,closing:1833.36,notes:""},
    {id:"seed_m2_20261203",date:"2026-12-03",meterId:"meter_2",opening:1833.36,purchase:0,token:0,closing:null,notes:""}
   ];
-  for(const r of seed){
-   if(!existing.has(r.id)){
-    const usage=r.closing===null?null:r.opening+r.token-r.closing;
-    await setDoc(doc(db,"monitoring_records",r.id),{...r,usage,cost:usage===null?null:usage*1479,createdBy:currentUser.uid,createdByEmail:currentUser.email,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),isDeleted:false});
+    for(const r of seed){
+    if(!existing.has(r.id)){
+     const usage=r.closing===null?null:r.opening+r.token-r.closing;
+     await setDoc(doc(db,"monitoring_records",r.id),{...r,usage,cost:usage===null?null:usage*1479,createdBy:currentUser.uid,createdByEmail:currentUser.email,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),isDeleted:false});
+    }
    }
-  }
-}
-
-function renderAll(){fillSelects();renderDashboard();renderRecords();renderReport();renderMeters();renderActivities()}
+ }
+ function renderAll(){fillSelects();renderDashboard();renderRecords();renderReport();renderMeters();renderActivities()}
 function fillSelects(){
  const opts=activeMeters().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.meterNumber||"-")}</option>`).join("");
  const pr=$("rMeter").value,pd=$("dashboardMeter").value,pt=$("trendMeter").value;
