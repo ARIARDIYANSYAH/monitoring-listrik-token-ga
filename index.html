@@ -58,6 +58,27 @@ header{
   font-weight:900;
   font-size:18px
 }
+
+/* LOGO UNITAMA */
+.brand-logo{
+  width:58px;
+  height:58px;
+  object-fit:contain;
+  background:white;
+  border-radius:10px;
+  padding:5px;
+  flex-shrink:0
+}
+.login-logo{
+  width:85px;
+  height:85px;
+  object-fit:contain;
+  background:white;
+  border-radius:12px;
+  padding:6px;
+  margin-bottom:16px
+}
+
 .brand h1{font-size:19px;margin:0 0 4px}
 .brand small{opacity:.85}
 #appView{display:none}
@@ -208,13 +229,19 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 }
 .toolbar h2{margin:0}
 canvas{max-height:300px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:20px
+}
 @media(max-width:900px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
   header{padding:14px}
   .brand h1{font-size:15px}
+  .brand-logo{width:48px;height:48px}
   main{padding:12px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .stat{padding:12px}
@@ -231,7 +258,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <div id="loginView">
   <div class="login-box">
-    <div class="brand-mark" style="display:inline-block;margin-bottom:16px">UNITAMA</div>
+
+    <img
+      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
+      alt="Logo Unitama"
+      class="login-logo"
+    >
+
     <h2>Monitoring Listrik Token</h2>
     <p class="hint">PT Unitama Sarimas · GA Department</p>
 
@@ -254,12 +287,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <header>
   <div class="brand">
-    <div class="brand-mark">UNITAMA</div>
+
+    <img
+      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
+      alt="Logo Unitama"
+      class="brand-logo"
+    >
+
     <div>
       <h1>Monitoring Listrik Token</h1>
       <small>PT Unitama Sarimas · General Affair</small>
     </div>
   </div>
+
   <button class="btn-secondary" id="logoutBtn">Keluar</button>
 </header>
 
@@ -574,7 +614,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   </div>
 </section>
 
-<footer>Monitoring Listrik Token GA · PT Unitama Sarimas</footer>
+<footer>
+  © 2026 HRGA PT Unitama Sarimas. All rights reserved.
+</footer>
 
 </main>
 </div>
@@ -739,8 +781,6 @@ function getUsage(r) {
 
 /* =========================================
    BIAYA PEMAKAIAN
-   Data historis memakai biaya spreadsheet.
-   Data baru dihitung dari tarif.
 ========================================= */
 
 function getCost(r) {
@@ -873,11 +913,6 @@ async function seedInitial() {
     }
   ];
 
-  /*
-    Memastikan data meter sesuai spreadsheet.
-    Merge tidak menghapus field tambahan yang mungkin ada.
-  */
-
   for (const m of initialMeters) {
     const {id,...data} = m;
 
@@ -888,18 +923,7 @@ async function seedInitial() {
     );
   }
 
-
-  /*
-    DATA SPREADSHEET DESEMBER 2026
-
-    sourceCost = biaya sesuai spreadsheet.
-    remainingValue = nilai sisa saldo sesuai spreadsheet.
-    note = keterangan transaksi.
-  */
-
   const initialRecords = [
-
-    /* METERAN 1 - 1 DESEMBER */
 
     {
       id:"seed_m1_20261201",
@@ -914,8 +938,6 @@ async function seedInitial() {
       note:""
     },
 
-    /* METERAN 1 - 2 DESEMBER */
-
     {
       id:"seed_m1_20261202",
       meterId:"meter_1",
@@ -928,8 +950,6 @@ async function seedInitial() {
       remainingValue:5207337,
       note:"isi token 5 jt"
     },
-
-    /* METERAN 1 - 3 DESEMBER */
 
     {
       id:"seed_m1_20261203",
@@ -944,8 +964,6 @@ async function seedInitial() {
       note:""
     },
 
-    /* METERAN 2 - 1 DESEMBER */
-
     {
       id:"seed_m2_20261201",
       meterId:"meter_2",
@@ -959,8 +977,6 @@ async function seedInitial() {
       note:"isi saldo 1 jt 3 x"
     },
 
-    /* METERAN 2 - 2 DESEMBER */
-
     {
       id:"seed_m2_20261202",
       meterId:"meter_2",
@@ -973,8 +989,6 @@ async function seedInitial() {
       remainingValue:2712071,
       note:""
     },
-
-    /* METERAN 2 - 3 DESEMBER */
 
     {
       id:"seed_m2_20261203",
@@ -990,17 +1004,9 @@ async function seedInitial() {
     }
   ];
 
-
-  /*
-    Update data seed yang sudah ada.
-    Data seed hanya diperbarui jika versi sumber berubah.
-    Dokumen lain tidak dihapus.
-  */
-
   for (const r of initialRecords) {
 
     const recordRef = doc(db,"monitoring_records",r.id);
-
     const {id,...data} = r;
 
     await setDoc(
@@ -1770,8 +1776,6 @@ async function saveDailyReading() {
     };
 
 
-    /* UPDATE ATAU BUAT LAPORAN HARI SEBELUMNYA */
-
     if(reportRecord) {
 
       await updateDoc(
@@ -1791,8 +1795,6 @@ async function saveDailyReading() {
 
     }
 
-
-    /* BUAT SALDO AWAL HARI INI */
 
     if(!currentRecord) {
 
