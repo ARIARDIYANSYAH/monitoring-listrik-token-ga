@@ -151,12 +151,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
     </nav>
     <section class="section active" id="inputSection">
       <div class="panel">
-        <h2>Input Saldo Meter Pagi Ini (Pukul 08.00 WIB)</h2>
-        <div class="alert info">Saldo yang lu input adalah <b>Saldo Akhir hari sebelumnya</b> dan otomatis menjadi <b>Saldo Awal hari penginputan</b>. Saldo awal tidak perlu diisi ulang.</div>
+        <h2>Input Saldo Meter kwh (Pukul 08.00 WIB)</h2>
+        <div class="alert info">Saldo input adalah <b>Saldo Akhir hari sebelumnya</b> dan otomatis menjadi <b>Saldo Awal hari penginputan</b>. Saldo awal tidak perlu diisi ulang.</div>
         <div class="row">
-          <div class="field"><label>Tanggal pembacaan pagi</label><input type="date" id="readingDate"></div>
+          <div class="field"><label>Tanggal input (kWh) </label><input type="date" id="readingDate"></div>
           <div class="field"><label>Nomor meter</label><select id="inputMeter"></select></div>
-          <div class="field"><label>Saldo meter pagi ini (kWh)</label><input type="number" id="morningBalance" min="0" step="0.01" placeholder="Contoh: 3088.76"></div>
+          <div class="field"><label>Saldo meter  (kWh)</label><input type="number" id="morningBalance" min="0" step="0.01" placeholder="Contoh: 3088.76"></div>
         </div>
         <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
         <h2>Informasi Pembelian Token (Opsional)</h2>
@@ -171,8 +171,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
         <div id="inputMessage"></div>
       </div>
       <div class="panel">
-        <h2>Rumus Pencatatan Sesuai Excel</h2>
-        <div class="hint">• Saldo Setelah Isi = Saldo Awal + Token Masuk.<br>• Pemakaian = Saldo Setelah Isi − Saldo Akhir.<br>• Biaya Pemakaian mengikuti nilai biaya yang tersimpan dari Excel; untuk data baru dihitung berdasarkan tarif meter.<br>• Saldo Akhir hari sebelumnya otomatis menjadi Saldo Awal hari penginputan berikutnya.</div>
+        <h2>Rumus Pencatatan </h2>
+        <div class="hint">• Saldo Setelah Isi = Saldo Awal + Token Masuk.<br>• Pemakaian = Saldo Setelah Isi − Saldo Akhir.<br>• Biaya Pemakaian dihitung berdasarkan tarif meter.<br>• Saldo Akhir hari sebelumnya otomatis menjadi Saldo Awal hari penginputan berikutnya.</div>
       </div>
     </section>
     <section class="section" id="meterSection">
@@ -182,7 +182,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
       <div class="panel"><h2>Riwayat Aktivitas</h2><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Pengguna</th></tr></thead><tbody id="activityRows"></tbody></table></div></div>
     </section>
   </div>
-  <footer>© 2026 HRGA PT Unitama Sarimas. All rights reserved.</footer>
+  <footer>© 2026 HRGA PT Unitama Sarimas. All rights reserved. | Internal Testing Build v0.1</footer>
 </main>
 </div>
 
@@ -648,7 +648,7 @@ async function saveMorningReading(){
     const currentId=current?.id||`${meterId}_${readingDate}`;
     await setDoc(doc(db,"monitoring_records",currentId),currentPayload,{merge:true});
 
-    await writeLog("Input saldo pagi",`${meter.name} (${meter.meterNumber}) | ${formatDate(readingDate)}: ${number(morningBalance)} kWh`);
+    await writeLog("Input saldo ",`${meter.name} (${meter.meterNumber}) | ${formatDate(readingDate)}: ${number(morningBalance)} kWh`);
     await loadData();
     resetInputForm();
     showMessage("inputMessage",`Berhasil. Saldo akhir ${formatDate(reportDate)} dan saldo awal ${formatDate(readingDate)} menggunakan angka yang sama.`,"success");
@@ -661,7 +661,7 @@ async function saveMorningReading(){
     console.error(e);
     showMessage("inputMessage","Gagal menyimpan: "+(e.message||e),"danger");
   }finally{
-    btn.disabled=false;btn.textContent="Simpan Pembacaan Pagi";
+    btn.disabled=false;btn.textContent="Simpan data (kwh)";
   }
 }
 
