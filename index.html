@@ -221,52 +221,222 @@ function showMessage(id,msg,type="info"){$(id).innerHTML=msg?`<div class="alert 
 function getMeter(id){return meters.find(m=>m.id===id)||{};}
 
 /* IMPORT DATA EXCEL: TIDAK MENIMPA DOKUMEN YANG SUDAH ADA */
-async function ensureExcelData(){
-  const initialMeters=[
-    {id:"meter_1",name:"Meteran 1",customerId:"542103005872",meterNumber:"14355740284",tariff:1479,active:true},
-    {id:"meter_2",name:"Meteran 2",customerId:"54210043147",meterNumber:"24324819093",tariff:1479,active:true}
-  ];
-  const excelRecords=[
-    {id:"seed_m1_20261201",meterId:"meter_1",date:"2026-12-01",opening:512.26,purchase:0,tokenKwh:0,closing:366.86,sourceCost:215046.60,remainingValue:542585.94,note:""},
-    {id:"seed_m1_20261202",meterId:"meter_1",date:"2026-12-02",opening:366.86,purchase:5000000,tokenKwh:5000000/1479,closing:3520.85,sourceCost:335248.79,remainingValue:5207337.15,note:"isi token 5 jt"},
-    {id:"seed_m1_20261203",meterId:"meter_1",date:"2026-12-03",opening:3520.85,purchase:0,tokenKwh:0,closing:3309,sourceCost:313326.15,remainingValue:4894011,note:""},
-    {id:"seed_m1_20261204",meterId:"meter_1",date:"2026-12-04",opening:3309,purchase:0,tokenKwh:0,closing:3088.76,sourceCost:325734.96,remainingValue:4568276.04,note:""},
-    {id:"seed_m1_20261205",meterId:"meter_1",date:"2026-12-05",opening:3088.76,purchase:0,tokenKwh:0,closing:null,sourceCost:null,remainingValue:null,note:""},
-    {id:"seed_m2_20261201",meterId:"meter_2",date:"2026-12-01",opening:21.71,purchase:3000000,tokenKwh:3000000/1479.29,closing:1948.47,sourceCost:149763.20,remainingValue:2882352.19,note:"isi saldo 1 jt 3 x"},
-    {id:"seed_m2_20261202",meterId:"meter_2",date:"2026-12-02",opening:1948.47,purchase:0,tokenKwh:0,closing:1833.36,sourceCost:170281.07,remainingValue:2712071.11,note:""},
-    {id:"seed_m2_20261203",meterId:"meter_2",date:"2026-12-03",opening:1833.36,purchase:0,tokenKwh:0,closing:1712.08,sourceCost:179408.29,remainingValue:2532662.82,note:""},
-    {id:"seed_m2_20261204",meterId:"meter_2",date:"2026-12-04",opening:1712.08,purchase:0,tokenKwh:0,closing:1603.48,sourceCost:160650.89,remainingValue:2372011.93,note:""},
-    {id:"seed_m2_20261205",meterId:"meter_2",date:"2026-12-05",opening:1603.48,purchase:0,tokenKwh:0,closing:null,sourceCost:null,remainingValue:null,note:""}
+
+/* IMPORT & KOREKSI DATA EXCEL KE FIREBASE */
+async function ensureExcelData() {
+  const VERSION = "excel-audit-v2";
+
+  const initialMeters = [
+    {
+      id: "meter_1",
+      name: "Meteran 1",
+      customerId: "542103005872",
+      meterNumber: "14355740284",
+      tariff: 1479,
+      active: true
+    },
+    {
+      id: "meter_2",
+      name: "Meteran 2",
+      customerId: "54210043147",
+      meterNumber: "24324819093",
+      tariff: 1479,
+      active: true
+    }
   ];
 
-  const [meterSnap,recordSnap]=await Promise.all([
-    getDocs(collection(db,"electric_meters")),
-    getDocs(collection(db,"monitoring_records"))
+  const excelRecords = [
+    // METERAN 1
+    {
+      id: "seed_m1_20261201",
+      meterId: "meter_1",
+      date: "2026-12-01",
+      opening: 512.26,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 366.86,
+      sourceCost: 215046.60,
+      remainingValue: 542585.94,
+      note: ""
+    },
+    {
+      id: "seed_m1_20261202",
+      meterId: "meter_1",
+      date: "2026-12-02",
+      opening: 366.86,
+      purchase: 5000000,
+      tokenKwh: 5000000 / 1479,
+      closing: 3520.85,
+      sourceCost: 335248.79,
+      remainingValue: 5207337.15,
+      note: "isi token 5 jt"
+    },
+    {
+      id: "seed_m1_20261203",
+      meterId: "meter_1",
+      date: "2026-12-03",
+      opening: 3520.85,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 3309.00,
+      sourceCost: 313326.15,
+      remainingValue: 4894011.00,
+      note: ""
+    },
+    {
+      id: "seed_m1_20261204",
+      meterId: "meter_1",
+      date: "2026-12-04",
+      opening: 3309.00,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 3088.76,
+      sourceCost: 325734.96,
+      remainingValue: 4568276.04,
+      note: ""
+    },
+    {
+      id: "seed_m1_20261205",
+      meterId: "meter_1",
+      date: "2026-12-05",
+      opening: 3088.76,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: null,
+      sourceCost: null,
+      remainingValue: null,
+      note: ""
+    },
+
+    // METERAN 2
+    {
+      id: "seed_m2_20261201",
+      meterId: "meter_2",
+      date: "2026-12-01",
+      opening: 21.71,
+      purchase: 3000000,
+      tokenKwh: 3000000 / 1479,
+      closing: 1948.47,
+      sourceCost: 150321.96,
+      remainingValue: 2881787.13,
+      note: "isi saldo 1 jt 3 x"
+    },
+    {
+      id: "seed_m2_20261202",
+      meterId: "meter_2",
+      date: "2026-12-02",
+      opening: 1948.47,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 1833.36,
+      sourceCost: 170247.69,
+      remainingValue: 2711539.44,
+      note: ""
+    },
+    {
+      id: "seed_m2_20261203",
+      meterId: "meter_2",
+      date: "2026-12-03",
+      opening: 1833.36,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 1712.08,
+      sourceCost: 179373.12,
+      remainingValue: 2532166.32,
+      note: ""
+    },
+    {
+      id: "seed_m2_20261204",
+      meterId: "meter_2",
+      date: "2026-12-04",
+      opening: 1712.08,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: 1603.48,
+      sourceCost: 160619.40,
+      remainingValue: 2371546.92,
+      note: ""
+    },
+    {
+      id: "seed_m2_20261205",
+      meterId: "meter_2",
+      date: "2026-12-05",
+      opening: 1603.48,
+      purchase: 0,
+      tokenKwh: 0,
+      closing: null,
+      sourceCost: null,
+      remainingValue: null,
+      note: ""
+    }
+  ];
+
+  const [meterSnap, recordSnap] = await Promise.all([
+    getDocs(collection(db, "electric_meters")),
+    getDocs(collection(db, "monitoring_records"))
   ]);
-  const existingMeterIds=new Set(meterSnap.docs.map(d=>d.id));
-  const existingRecordKeys=new Set(recordSnap.docs.map(d=>{
-    const r=d.data();return `${r.meterId}_${r.date}`;
-  }));
 
-  for(const m of initialMeters){
-    if(!existingMeterIds.has(m.id)){
-      const {id,...data}=m;
-      await setDoc(doc(db,"electric_meters",id),data);
-    }
+  // Pastikan data meter dan tarif sama-sama benar.
+  for (const meter of initialMeters) {
+    const { id, ...data } = meter;
+
+    await setDoc(
+      doc(db, "electric_meters", id),
+      data,
+      { merge: true }
+    );
   }
-  for(const r of excelRecords){
-    const key=`${r.meterId}_${r.date}`;
-    if(!existingRecordKeys.has(key)){
-      const {id,...data}=r;
-      await setDoc(doc(db,"monitoring_records",id),{
-        ...data,sourceVersion:"excel-import-2026-12",
-        createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-      });
-      existingRecordKeys.add(key);
+
+  // Kelompokkan data lama berdasarkan meter dan tanggal.
+  const existingByKey = new Map();
+
+  recordSnap.docs.forEach(d => {
+    const r = d.data();
+    const key = `${r.meterId}_${r.date}`;
+
+    if (!existingByKey.has(key)) {
+      existingByKey.set(key, []);
     }
+
+    existingByKey.get(key).push({
+      id: d.id,
+      data: r
+    });
+  });
+
+  // Koreksi data historis satu kali ke versi audit.
+  for (const record of excelRecords) {
+    const key = `${record.meterId}_${record.date}`;
+    const matches = existingByKey.get(key) || [];
+
+    const existing =
+      matches.find(x => x.id === record.id) ||
+      matches[0];
+
+    if (existing?.data?.sourceVersion === VERSION) {
+      continue;
+    }
+
+    const { id, ...data } = record;
+    const targetId = existing?.id || id;
+
+    await setDoc(
+      doc(db, "monitoring_records", targetId),
+      {
+        ...data,
+        sourceVersion: VERSION,
+        updatedAt: serverTimestamp(),
+        ...(!existing?.data?.createdAt
+          ? { createdAt: serverTimestamp() }
+          : {})
+      },
+      { merge: true }
+    );
   }
-  console.log("Pemeriksaan data Excel selesai. Data yang sudah ada tidak ditimpa.");
+
+  console.log("Data meter dan 10 baris historis berhasil diperiksa.");
 }
+
 
 /* RUMUS ASLI EXCEL */
 function getBalanceAfterTopup(r){
@@ -320,18 +490,9 @@ async function writeLog(action,detail=""){
 }
 
 /* LOAD DATA */
- async function updateMeterTariffs(){
-  await updateDoc(doc(db,"electric_meters","meter_1"),{
-    tariff:1479
-  });
-
-  await updateDoc(doc(db,"electric_meters","meter_2"),{
-    tariff:1479
-  });
 }
 async function loadData(){
-  await ensureExcelData();
- await updateMeterTariffs();
+ await ensureExcelData();
   const [ms,rs,as]=await Promise.all([
     getDocs(collection(db,"electric_meters")),
     getDocs(collection(db,"monitoring_records")),
