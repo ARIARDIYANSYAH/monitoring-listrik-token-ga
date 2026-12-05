@@ -1997,7 +1997,7 @@ async function saveMorningReading(){
   const note=$("recordNote").value.trim();
 
   if(!readingDate||!meterId||balanceRaw===""){
-    showMessage("inputMessage","Tanggal, meter, dan saldo pagi wajib diisi.","warn");
+    showMessage("inputMessage","Tanggal, meter, dan akhir wajib diisi.","warn");
     return;
   }
 
