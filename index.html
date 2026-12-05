@@ -795,25 +795,68 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 
 
   <!-- DATA METER -->
-  <section class="section" id="meterSection">
-    <div class="panel">
-      <h2>Data Meter Listrik</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nama Meter</th>
-              <th>ID Pelanggan</th>
-              <th>Nomor Meter</th>
-              <th>Tarif (Rp/kWh)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="meterRows"></tbody>
-        </table>
+ <section class="section" id="meterSection">
+  <div class="panel">
+    <div class="toolbar">
+      <div>
+        <h2>Data Meter Listrik</h2>
+        <div class="hint">Kelola data meter listrik PT Unitama Sarimas</div>
       </div>
+      <button id="addMeterBtn">+ Tambah Meteran</button>
     </div>
-  </section>
+
+    <div id="meterForm" style="display:none;background:#f5f8fc;border:1px solid var(--border);padding:16px;border-radius:12px;margin-bottom:18px">
+      <h2 id="meterFormTitle">Tambah Meteran</h2>
+
+      <input type="hidden" id="editMeterId">
+
+      <div class="row">
+        <div class="field">
+          <label>Nama Meter</label>
+          <input id="meterNameInput" placeholder="Contoh: Meteran 3">
+        </div>
+        <div class="field">
+          <label>ID Pelanggan</label>
+          <input id="meterCustomerInput" placeholder="Masukkan ID pelanggan">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <div class="field">
+          <label>Nomor Meter</label>
+          <input id="meterNumberInput" placeholder="Masukkan nomor meter">
+        </div>
+        <div class="field">
+          <label>Tarif (Rp/kWh)</label>
+          <input id="meterTariffInput" type="number" min="1" step="0.01" value="1479">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:15px">
+        <button id="saveMeterBtn">Simpan Meteran</button>
+        <button class="btn-secondary" id="cancelMeterBtn">Batal</button>
+      </div>
+
+      <div id="meterFormMessage"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Meter</th>
+            <th>ID Pelanggan</th>
+            <th>Nomor Meter</th>
+            <th>Tarif (Rp/kWh)</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="meterRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
 
   <!-- AKTIVITAS -->
@@ -1153,8 +1196,7 @@ async function loadData(){
     getDocs(collection(db,"activity_logs"))
   ]);
 
-  meters=ms.docs.map(d=>({id:d.id,...d.data()}))
-    .filter(m=>m.active!==false)
+meters=ms.docs.map(d=>({id:d.id,...d.data()}))
     .sort((a,b)=>a.id.localeCompare(b.id));
 
   records=rs.docs.map(d=>({id:d.id,...d.data()}))
@@ -1216,13 +1258,24 @@ async function loadPublicData(){
 
 /* SELECT METER */
 function populateMeterSelects(){
-  const opts=meters.map(m=>
+
+  const activeMeters=meters.filter(m=>m.active!==false);
+
+  const activeOptions=activeMeters.map(m=>
     `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} — ${escapeHtml(m.meterNumber)}</option>`
   ).join("");
 
-  $("inputMeter").innerHTML=opts;
-  $("dashboardMeter").innerHTML='<option value="all">Semua Meter</option>'+opts;
-  $("reportMeter").innerHTML='<option value="all">Semua Meter</option>'+opts;
+  const allOptions=meters.map(m=>
+    `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} — ${escapeHtml(m.meterNumber)}${m.active===false?" (Nonaktif)":""}</option>`
+  ).join("");
+
+  $("inputMeter").innerHTML=activeOptions;
+
+  $("dashboardMeter").innerHTML=
+    '<option value="all">Semua Meter Aktif</option>'+activeOptions;
+
+  $("reportMeter").innerHTML=
+    '<option value="all">Semua Meter</option>'+allOptions;
 }
 
 
@@ -1324,7 +1377,7 @@ function renderDashboard(){
   /* STATUS METER */
   let aman=0,waspada=0,kritis=0,darurat=0;
 
-  const states=meters.map(m=>{
+ const states=meters.filter(m=>m.active!==false).map(m=>{
     const latest=getLatestBalance(m.id);
     const level=latest?getLevel(latest.closing,m.tariff):"BELUM ADA DATA";
 
@@ -1395,7 +1448,7 @@ function renderDashboard(){
 
 
   /* RINGKASAN PER METER */
-  $("meterSummary").innerHTML=meters.map(m=>{
+ $("meterSummary").innerHTML=meters.filter(m=>m.active!==false).map(m=>{
     const rows=getFilteredRecords(start,end,m.id);
     const p=rows.reduce((s,r)=>s+Number(r.purchase||0),0);
     const u=rows.reduce((s,r)=>s+getUsage(r),0);
@@ -1526,16 +1579,304 @@ function renderReports(){
 
 
 /* DATA METER */
+/* DATA METER */
+
 function renderMeters(){
-  $("meterRows").innerHTML=meters.map(m=>
-    `<tr>
-      <td>${escapeHtml(m.name)}</td>
-      <td>${escapeHtml(m.customerId||"-")}</td>
-      <td>${escapeHtml(m.meterNumber||"-")}</td>
-      <td>${tariffFormat(m.tariff)}</td>
-      <td>${m.active===false?"Nonaktif":"Aktif"}</td>
-    </tr>`
-  ).join("");
+
+  $("meterRows").innerHTML=meters.map(m=>{
+
+    const active=m.active!==false;
+
+    const actions=isAdmin()
+      ?`
+        <button class="btn-small btn-secondary" data-meter-edit="${escapeHtml(m.id)}">Edit</button>
+        ${
+          active
+          ? `<button class="btn-small btn-danger" data-meter-deactivate="${escapeHtml(m.id)}">Nonaktifkan</button>`
+          : `
+            <button class="btn-small" data-meter-activate="${escapeHtml(m.id)}">Aktifkan</button>
+            <button class="btn-small btn-danger" data-meter-delete="${escapeHtml(m.id)}">Hapus Permanen</button>
+          `
+        }
+      `
+      :"-";
+
+    return `
+      <tr>
+        <td>${escapeHtml(m.name||"-")}</td>
+        <td>${escapeHtml(m.customerId||"-")}</td>
+        <td>${escapeHtml(m.meterNumber||"-")}</td>
+        <td>${tariffFormat(m.tariff)}</td>
+        <td>
+          <span class="pill ${active?"AMAN":"DARURAT"}">
+            ${active?"Aktif":"Nonaktif"}
+          </span>
+        </td>
+        <td>${actions}</td>
+      </tr>
+    `;
+
+  }).join("")||'<tr><td colspan="6">Belum ada data meter.</td></tr>';
+}
+
+
+function openMeterForm(meter=null){
+
+  $("meterForm").style.display="block";
+  $("meterFormMessage").innerHTML="";
+
+  $("meterFormTitle").textContent=meter
+    ?"Edit Data Meter"
+    :"Tambah Meteran";
+
+  $("editMeterId").value=meter?.id||"";
+  $("meterNameInput").value=meter?.name||"";
+  $("meterCustomerInput").value=meter?.customerId||"";
+  $("meterNumberInput").value=meter?.meterNumber||"";
+  $("meterTariffInput").value=meter?.tariff||1479;
+
+  $("saveMeterBtn").textContent=meter
+    ?"Simpan Perubahan"
+    :"Simpan Meteran";
+
+  $("meterForm").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+
+function closeMeterForm(){
+
+  $("meterForm").style.display="none";
+
+  [
+    "editMeterId",
+    "meterNameInput",
+    "meterCustomerInput",
+    "meterNumberInput"
+  ].forEach(id=>$(id).value="");
+
+  $("meterTariffInput").value=1479;
+  $("meterFormMessage").innerHTML="";
+}
+
+
+async function saveMeter(){
+
+  if(!isAdmin())return;
+
+  const id=$("editMeterId").value.trim();
+  const name=$("meterNameInput").value.trim();
+  const customerId=$("meterCustomerInput").value.trim();
+  const meterNumber=$("meterNumberInput").value.trim();
+  const tariff=Number($("meterTariffInput").value);
+
+  if(!name||!customerId||!meterNumber||!Number.isFinite(tariff)||tariff<=0){
+    showMessage(
+      "meterFormMessage",
+      "Semua data wajib diisi dan tarif harus lebih dari nol.",
+      "warn"
+    );
+    return;
+  }
+
+  const duplicate=meters.find(m=>
+    m.meterNumber===meterNumber&&m.id!==id
+  );
+
+  if(duplicate){
+    showMessage(
+      "meterFormMessage",
+      "Nomor meter tersebut sudah terdaftar.",
+      "danger"
+    );
+    return;
+  }
+
+  const btn=$("saveMeterBtn");
+  btn.disabled=true;
+  btn.textContent="Menyimpan...";
+
+  try{
+
+    const data={
+      name,
+      customerId,
+      meterNumber,
+      tariff,
+      active:true,
+      updatedAt:serverTimestamp()
+    };
+
+    if(id){
+
+      await updateDoc(
+        doc(db,"electric_meters",id),
+        data
+      );
+
+      await writeLog(
+        "Edit data meter",
+        `${name} | Nomor meter ${meterNumber}`
+      );
+
+    }else{
+
+      const newRef=doc(collection(db,"electric_meters"));
+
+      await setDoc(newRef,{
+        ...data,
+        createdAt:serverTimestamp()
+      });
+
+      await writeLog(
+        "Tambah meter baru",
+        `${name} | Nomor meter ${meterNumber}`
+      );
+    }
+
+    await loadData();
+    await publishPublicSnapshot();
+
+    closeMeterForm();
+
+    alert(id
+      ?"Data meter berhasil diperbarui."
+      :"Meter baru berhasil ditambahkan."
+    );
+
+  }catch(e){
+
+    console.error(e);
+
+    showMessage(
+      "meterFormMessage",
+      "Gagal menyimpan data: "+(e.message||e),
+      "danger"
+    );
+
+  }finally{
+
+    btn.disabled=false;
+    btn.textContent=id
+      ?"Simpan Perubahan"
+      :"Simpan Meteran";
+  }
+}
+
+
+async function deactivateMeter(id){
+
+  if(!isAdmin())return;
+
+  const meter=getMeter(id);
+  if(!meter.id)return;
+
+  if(!confirm(
+    `Nonaktifkan ${meter.name} (${meter.meterNumber})?\n\nRiwayat transaksi tetap disimpan.`
+  ))return;
+
+  try{
+
+    await updateDoc(
+      doc(db,"electric_meters",id),
+      {
+        active:false,
+        updatedAt:serverTimestamp()
+      }
+    );
+
+    await writeLog(
+      "Nonaktifkan meter",
+      `${meter.name} | ${meter.meterNumber}`
+    );
+
+    await loadData();
+    await publishPublicSnapshot();
+
+    alert("Meter berhasil dinonaktifkan.");
+
+  }catch(e){
+    alert("Gagal menonaktifkan meter: "+(e.message||e));
+  }
+}
+
+
+async function activateMeter(id){
+
+  if(!isAdmin())return;
+
+  const meter=getMeter(id);
+  if(!meter.id)return;
+
+  if(!confirm(`Aktifkan kembali ${meter.name}?`))return;
+
+  try{
+
+    await updateDoc(
+      doc(db,"electric_meters",id),
+      {
+        active:true,
+        updatedAt:serverTimestamp()
+      }
+    );
+
+    await writeLog(
+      "Aktifkan kembali meter",
+      `${meter.name} | ${meter.meterNumber}`
+    );
+
+    await loadData();
+    await publishPublicSnapshot();
+
+    alert("Meter berhasil diaktifkan kembali.");
+
+  }catch(e){
+    alert("Gagal mengaktifkan meter: "+(e.message||e));
+  }
+}
+
+
+async function permanentlyDeleteMeter(id){
+
+  if(!isAdmin())return;
+
+  const meter=getMeter(id);
+  if(!meter.id)return;
+
+  const hasHistory=records.some(r=>r.meterId===id);
+
+  if(hasHistory){
+    alert(
+      "Meter ini memiliki riwayat transaksi.\n\n" +
+      "Hapus permanen tidak diizinkan agar laporan lama tetap aman. " +
+      "Gunakan fitur Nonaktifkan Meter."
+    );
+    return;
+  }
+
+  if(!confirm(
+    `Hapus permanen ${meter.name} (${meter.meterNumber})?`
+  ))return;
+
+  try{
+
+    await deleteDoc(doc(db,"electric_meters",id));
+
+    await writeLog(
+      "Hapus permanen meter",
+      `${meter.name} | ${meter.meterNumber}`
+    );
+
+    await loadData();
+    await publishPublicSnapshot();
+
+    alert("Data meter berhasil dihapus permanen.");
+
+  }catch(e){
+    alert("Gagal menghapus meter: "+(e.message||e));
+  }
 }
 
 
@@ -2100,7 +2441,40 @@ $("reportRows").addEventListener("click",e=>{
   if(del)deleteRecord(del.dataset.delete);
 });
 
+/* EVENT DATA METER */
 
+$("addMeterBtn").addEventListener("click",()=>{
+  openMeterForm();
+});
+
+$("cancelMeterBtn").addEventListener("click",closeMeterForm);
+
+$("saveMeterBtn").addEventListener("click",saveMeter);
+
+$("meterRows").addEventListener("click",e=>{
+
+  const edit=e.target.closest("[data-meter-edit]");
+  const deactivate=e.target.closest("[data-meter-deactivate]");
+  const activate=e.target.closest("[data-meter-activate]");
+  const del=e.target.closest("[data-meter-delete]");
+
+  if(edit){
+    const meter=getMeter(edit.dataset.meterEdit);
+    openMeterForm(meter);
+  }
+
+  if(deactivate){
+    deactivateMeter(deactivate.dataset.meterDeactivate);
+  }
+
+  if(activate){
+    activateMeter(activate.dataset.meterActivate);
+  }
+
+  if(del){
+    permanentlyDeleteMeter(del.dataset.meterDelete);
+  }
+});
 /* STATUS LOGIN FIREBASE */
 onAuthStateChanged(auth,user=>{
 
