@@ -383,9 +383,9 @@ async function syncExcelBaseline(){
     if(!old){
       const {id,...data}=m;
       await setDoc(doc(db,"electric_meters",id),data);
-    }else if(m.id==="meter_2"&&Number(old.tariff)!==STANDARD_TARIFF){
-      await updateDoc(doc(db,"electric_meters","meter_2"),{tariff:STANDARD_TARIFF});
-    }
+    }else if(Number(old.tariff)!==STANDARD_TARIFF){
+  await updateDoc(doc(db,"electric_meters",m.id),{tariff:STANDARD_TARIFF});
+}
   }
 
   for(const r of seed){
@@ -397,16 +397,22 @@ async function syncExcelBaseline(){
         remainingValue:r.closing===null?null:round2(r.closing*STANDARD_TARIFF),
         sourceVersion:VERSION,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
       });
-    }else if(old.sourceVersion==="sheet-2026-12-excel-v2"&&r.id.startsWith("seed_m2_")){
+}else if(
+  old.sourceVersion==="sheet-2026-12-excel-v2" &&
+  r.id.startsWith("seed_m2_") &&
+  old.tariff1479Migrated!==true
+){
       /* Migrasi terbatas: hanya dokumen seed Meteran 2 yang dikenali dan belum diedit manual. */
       const token=Number(old.purchase||0)>0?Number(old.purchase)/STANDARD_TARIFF:Number(old.tokenKwh||0);
       const opening=old.opening??r.opening,closing=old.closing??r.closing;
       const usage=closing===null||closing===undefined?null:Math.max(0,Number(opening||0)+token-Number(closing));
       await updateDoc(doc(db,"monitoring_records",r.id),{
-        tokenKwh:token,
-        sourceCost:usage===null?null:round2(usage*STANDARD_TARIFF),
-        remainingValue:closing===null||closing===undefined?null:round2(Number(closing)*STANDARD_TARIFF),
-        updatedAt:serverTimestamp()
+  tokenKwh:token,
+  sourceCost:usage===null?null:round2(usage*STANDARD_TARIFF),
+  remainingValue:closing===null||closing===undefined?null:round2(Number(closing)*STANDARD_TARIFF),
+  tariff1479Migrated:true,
+  updatedAt:serverTimestamp()
+});
       });
     }else if(old.sourceVersion==="sheet-2026-12-v1"){
       const usage=r.closing===null?null:Math.max(0,r.opening+r.tokenKwh-r.closing);
@@ -427,7 +433,10 @@ async function loadData(){
     getDocs(collection(db,"activity_logs"))
   ]);
   meters=ms.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.active!==false).sort((a,b)=>a.id.localeCompare(b.id));
-  records=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.date.localeCompare(b.date));
+  records=rs.docs
+  .map(d=>({id:d.id,...d.data()}))
+  .filter(r=>r.deleted!==true)
+  .sort((a,b)=>a.date.localeCompare(b.date));
   activities=as.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   populateMeterSelects();updateInputDateInfo();renderAll();
 }
