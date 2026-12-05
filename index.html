@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -393,16 +392,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 <div id="loginView">
   <div class="login-box">
     <div class="login-brand">
-      <div class="unitama-mark">UNITAMA</div>
-      <img
-        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
-        class="login-logo"
-        alt="Logo PLN"
-      >
-    </div>
+  <img
+    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
+    class="login-logo"
+    alt="Logo Unitama"
+  >
+  <img
+    src=https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Logo_PLN.png/960px-Logo_PLN.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail
+    class="login-logo"
+    alt="Logo PLN"
+  >
+  
+</div>
 
     <h2>Login Admin</h2>
-    <p class="hint">Unitama Power & Token Monitoring System (UPTMS) · PT Unitama Sarimas</p>
+    <p class="hint">Unitama Power & Token Monitoring System (UPTMS)</p>
 
     <div class="field">
       <label>Email</label>
@@ -419,7 +423,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 
     <p class="hint">
       Dashboard dapat dilihat tanpa login.
-      Login hanya untuk pengelolaan data.
+      Login untuk pengelolaan data.
     </p>
 
     <button class="btn-secondary" id="publicBtn">
@@ -434,17 +438,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 
 <header>
   <div class="brand">
-    <div class="brand-logos">
-      <div class="unitama-mark">UNITAMA</div>
-      <img
-        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
-        class="brand-logo"
-        alt="Logo PLN"
-      >
-    </div>
+   <div class="brand-logos">
+  <img
+   src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4FjWjgwtOSb9AUt9Vruw1VVwYyrEWAjm8HVKHALx2_w&s=10"
+    class="brand-logo"
+    alt="Logo PLN"
+  >
+  <img
+    src=https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Logo_PLN.png/960px-Logo_PLN.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail
+    class="brand-logo"
+    alt="Logo Unitama"
+  >
+</div>
     <div>
-      <h1>Monitoring Listrik Token</h1>
-      <small>PT Unitama Sarimas · General Affair</small>
+      <h1>Unitama Power & Token Monitoring System (UPTMS)</h1>
+      <small>PT Unitama Sarimas - General Affair</small>
     </div>
   </div>
 
@@ -457,7 +465,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 <main>
 
   <div class="toolbar">
-    <h2 id="pageTitle">Dashboard Monitoring Listrik</h2>
+    <h2 id="pageTitle">Dashboard (UPTMS)</h2>
     <div class="row">
       <button class="btn-secondary" id="adminLoginBtn" style="display:none">
         Login Admin
@@ -470,7 +478,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 
   <nav id="mainNav">
     <button class="active" data-tab="dashboardSection">Dashboard</button>
-    <button data-tab="inputSection">Input Saldo Pagi</button>
+    <button data-tab="inputSection">Input Saldo</button>
     <button data-tab="reportSection">Laporan</button>
     <button data-tab="meterSection">Data Meter</button>
     <button data-tab="activitySection">Aktivitas</button>
@@ -484,7 +492,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
       <div class="toolbar">
         <div>
           <h2 style="margin-bottom:5px">Dashboard Overview</h2>
-          <div class="hint">Ringkasan monitoring listrik token PT Unitama Sarimas</div>
+          <div class="hint">Ringkasan Unitama Power & Token Monitoring System (UPTMS)</div>
         </div>
         <div class="hint" id="dashboardPeriodLabel"></div>
       </div>
@@ -627,17 +635,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
   </section>
 
 
-  <!-- INPUT SALDO PAGI -->
+  <!-- INPUT SALDO  -->
   <section class="section" id="inputSection">
 
     <div class="panel">
-      <h2>Input Saldo Meter (Pukul 08.00 WIB)</h2>
+      <h2>Input Saldo Meter(Kwh) (Pukul 08.00 WIB)</h2>
 
       <div class="alert info">
-        Saldo pagi yang dimasukkan menjadi
-        <b>saldo awal pada tanggal yang dipilih</b>.
-        Angka yang sama otomatis menjadi
-        <b>saldo akhir pada tanggal sebelumnya</b>.
+        Saldo(Kwh) yang dimasukkan menjadi
+        <b>saldo awal pada tanggal yang dipilih dan otomatis menjadi
+        saldo akhir pada tanggal sebelumnya</b>.
         Saldo awal tidak perlu diisi ulang.
       </div>
 
@@ -653,7 +660,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
         </div>
 
         <div class="field">
-          <label>Saldo pagi (kWh)</label>
+          <label>Saldo (kWh)</label>
           <input
             type="number"
             id="morningBalance"
@@ -689,7 +696,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
         </div>
 
         <div class="field">
-          <div class="purchase-preview-label">Hasil Perhitungan Tarif (kWh)</div>
+          <div class="purchase-preview-label"> saldo yang di dapat) (kWh)</div>
           <div class="calculated-field" id="purchaseKwhPreview">0 kWh</div>
           <div class="calculated-help" id="purchaseTariffHelp">
             Nominal pembelian ÷ tarif meter
@@ -722,12 +729,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
     <div class="panel">
       <h2>Rumus Pencatatan</h2>
       <div class="hint">
-        • Saldo pagi menjadi saldo akhir tanggal sebelumnya.<br>
-        • Saldo pagi yang sama menjadi saldo awal tanggal pencatatan.<br>
+        • Saldo yang ter input menjadi saldo akhir tanggal sebelumnya.<br>
         • Token Masuk (kWh) = Nominal Pembelian ÷ Tarif Meter.<br>
         • Saldo Setelah Isi = Saldo Awal + Token Masuk.<br>
         • Pemakaian = Saldo Setelah Isi − Saldo Akhir.<br>
-        • Biaya Pemakaian dihitung berdasarkan tarif meter.<br>
+        • Biaya Pemakaian dihitung berdasarkan tarif meter .<br>
       </div>
     </div>
 
@@ -1606,13 +1612,13 @@ function updateInputDateInfo(){
 
   $("inputDateInfo").innerHTML=`
     <b>Periode pencatatan saldo:</b><br>
-    Saldo pagi yang dimasukkan menjadi <b>saldo awal tanggal ${formatDate(date)}</b>.
-    Angka yang sama otomatis menjadi <b>saldo akhir tanggal ${formatDate(previousDate)}</b>.
+    Saldo yang dimasukkan menjadi <b>saldo awal tanggal yang dipilih</b>.
+    Angka yang sama otomatis menjadi <b>saldo akhir tanggal 1 hari sebelumnya}</b>.
 
     <hr style="border:0;border-top:1px solid #c9dced;margin:10px 0">
 
     <b>Informasi pembelian token:</b><br>
-    Pembelian yang diisi di bawah akan dicatat pada tanggal
+    Pembelian tercatat sesuai tanggal yang dipilih
     <b>${formatDate(date)}</b>, bukan tanggal sebelumnya.<br>
     Pembelian yang sudah tersimpan pada tanggal tersebut:
     <b>${rupiah(currentPurchase)}</b> (${number(currentToken)} kWh).<br>
@@ -1935,7 +1941,7 @@ function showTab(id){
 
   const titles={
     dashboardSection:"Dashboard Monitoring Listrik",
-    inputSection:"Input Saldo Pagi",
+    inputSection:"Input Saldo",
     reportSection:"Laporan Listrik Token",
     meterSection:"Data Meter Listrik",
     activitySection:"Riwayat Aktivitas"
