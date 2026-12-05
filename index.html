@@ -2475,10 +2475,18 @@ $("meterRows").addEventListener("click",e=>{
     permanentlyDeleteMeter(del.dataset.meterDelete);
   }
 });
+
 /* STATUS LOGIN FIREBASE */
 onAuthStateChanged(auth,user=>{
 
   currentUser=user||null;
+
+  const backPublicBtn=$("backPublicBtn");
+
+  // Tombol Dashboard Publik hanya tampil jika belum login
+  if(backPublicBtn){
+    backPublicBtn.style.display=user?"none":"inline-flex";
+  }
 
   if(user){
 
@@ -2491,6 +2499,7 @@ onAuthStateChanged(auth,user=>{
 
   }else{
 
+    // Jika sedang membuka dashboard publik, jangan tutup aplikasinya
     if(!publicMode){
       $("appView").style.display="none";
       $("loginView").style.display="flex";
@@ -2502,6 +2511,7 @@ onAuthStateChanged(auth,user=>{
     }
   }
 });
+
 
 </script>
 </body>
