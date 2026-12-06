@@ -639,7 +639,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
   <section class="section" id="inputSection">
 
     <div class="panel">
-      <h2>Input Saldo Meter(Kwh) (Pukul 08.00 WIB)</h2>
+      <h2>Input Saldo Meter(Kwh) </h2>
 
       <div class="alert info">
         Saldo(Kwh) yang dimasukkan menjadi
@@ -2103,7 +2103,7 @@ async function saveMorningReading(){
 
     showMessage(
       "inputMessage",
-      `Berhasil disimpan. Saldo akhir ${formatDate(previousDate)} dan saldo awal ${formatDate(readingDate)} menggunakan angka yang sama. Pembelian token tercatat pada ${formatDate(readingDate)}.`,
+      `Berhasil disimpan. Saldo akhir ${formatDate(previousDate)} dan saldo awal ${formatDate(readingDate)} menggunakan angka yang sama.`,
       "success"
     );
 
@@ -2123,7 +2123,7 @@ async function saveMorningReading(){
     showMessage("inputMessage","Gagal menyimpan: "+(e.message||e),"danger");
   }finally{
     btn.disabled=false;
-    btn.textContent="Simpan Pembacaan Pagi";
+    btn.textContent="Simpan Data";
   }
 }
 
