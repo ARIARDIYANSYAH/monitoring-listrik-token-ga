@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unitama Power & Token Monitoring System (UPTMS) | PT Unitama Sarimas</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 
 <style>
 :root{
@@ -78,6 +80,23 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .section{display:none}
 .section.active{display:block}
 .status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.report-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.report-heading h2{margin:0 0 5px}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.report-actions button{min-width:125px}
+.report-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}
+.report-stat{background:#fff;border:1px solid var(--border);border-radius:13px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.report-stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#2879c7}
+.report-stat .label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.35px;text-transform:uppercase;margin-bottom:8px}
+.report-stat .value{font-size:21px;font-weight:800;color:#18395e;overflow-wrap:anywhere}
+.report-stat .sub{font-size:11px;color:var(--muted);margin-top:6px}
+.report-table-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.report-table-title h3{margin:0;color:#203c5e;font-size:14px}
+#reportRows tr:nth-child(even){background:#fafcff}
+#reportRows tr:hover{background:#f0f6fd}
+.report-filter-panel{background:#f7faff;border:1px solid #e2eaf4;border-radius:12px;padding:15px}
+.report-note{margin-top:10px;padding:11px 13px;border-radius:9px;background:#edf5ff;color:#315779;font-size:11px;line-height:1.6}
+
 .status-box{background:white;border:1px solid var(--border);border-radius:12px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
 .status-box .status-name{font-size:11px;font-weight:800;color:var(--muted)}
 .status-box .status-count{font-size:22px;font-weight:800}
@@ -107,6 +126,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 @media(max-width:900px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
   header{padding:13px}
@@ -131,6 +151,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
   .status-box{padding:10px}
   .status-box .status-count{font-size:19px}
   .purchase-grid{grid-template-columns:1fr}
+  .report-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .report-stat{padding:12px}
+  .report-stat .value{font-size:16px}
+  .report-actions{width:100%}
+  .report-actions button{flex:1;min-width:calc(50% - 5px)}
   .chart-box{height:260px}
   .login-box{padding:23px}
 }
@@ -381,30 +406,71 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
   <!-- LAPORAN -->
   <section class="section" id="reportSection">
     <div class="panel">
-      <h2>Riwayat Laporan Listrik Token</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div class="field"><label>Mulai tanggal</label><input type="date" id="reportStart"></div>
-        <div class="field"><label>Sampai tanggal</label><input type="date" id="reportEnd"></div>
-        <div class="field">
-          <label>Meter</label>
-          <select id="reportMeter"><option value="all">Semua Meter</option></select>
+      <div class="report-heading">
+        <div>
+          <h2>Rekap & Laporan Listrik Token</h2>
+          <div class="hint">Laporan detail pembelian token, saldo, pemakaian, dan biaya listrik.</div>
         </div>
-        <button id="applyReportBtn">Tampilkan</button>
-        <button class="btn-secondary" id="exportCsvBtn">Export CSV</button>
+        <div class="report-actions">
+          <button class="btn-secondary" id="exportCsvBtn">Unduh CSV</button>
+          <button id="exportPdfBtn">Unduh PDF</button>
+        </div>
+      </div>
+
+      <div class="report-filter-panel">
+        <div class="row">
+          <div class="field"><label>Periode mulai</label><input type="date" id="reportStart"></div>
+          <div class="field"><label>Periode akhir</label><input type="date" id="reportEnd"></div>
+          <div class="field">
+            <label>Pilih meter</label>
+            <select id="reportMeter"><option value="all">Semua Meter</option></select>
+          </div>
+          <button id="applyReportBtn">Tampilkan Laporan</button>
+        </div>
+      </div>
+
+      <div class="report-summary-grid">
+        <div class="report-stat">
+          <div class="label">Total Pembelian Token</div>
+          <div class="value" id="reportTotalPurchase">Rp0</div>
+          <div class="sub">Seluruh transaksi pada filter</div>
+        </div>
+        <div class="report-stat">
+          <div class="label">Total Pemakaian</div>
+          <div class="value" id="reportTotalUsage">0 kWh</div>
+          <div class="sub" id="reportCompletedDays">0 hari tercatat lengkap</div>
+        </div>
+        <div class="report-stat">
+          <div class="label">Total Biaya Pemakaian</div>
+          <div class="value" id="reportTotalCost">Rp0</div>
+          <div class="sub">Berdasarkan pemakaian tercatat</div>
+        </div>
+        <div class="report-stat">
+          <div class="label">Rata-rata Pemakaian</div>
+          <div class="value" id="reportAverageUsage">0 kWh</div>
+          <div class="sub">Per hari pencatatan lengkap</div>
+        </div>
+      </div>
+
+      <div class="report-table-title">
+        <h3>Detail Transaksi & Pemakaian</h3>
+        <span class="hint" id="reportCount">Menampilkan 0 baris laporan.</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th><th>Nomor Meter</th><th>Saldo Awal</th><th>Pembelian</th>
-              <th>Token Masuk</th><th>Saldo Setelah Isi</th><th>Saldo Akhir</th>
-              <th>Pemakaian</th><th>Biaya</th><th>Nilai Sisa Saldo</th><th>Keterangan</th><th>Aksi</th>
+              <th>Tanggal</th><th>Nama / Nomor Meter</th><th>Saldo Awal (kWh)</th><th>Pembelian (Rp)</th>
+              <th>Token Masuk (kWh)</th><th>Saldo Setelah Isi (kWh)</th><th>Saldo Akhir (kWh)</th>
+              <th>Pemakaian (kWh)</th><th>Biaya (Rp)</th><th>Nilai Sisa Saldo (Rp)</th><th>Keterangan</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody id="reportRows"></tbody>
         </table>
       </div>
-      <p class="hint" id="reportCount"></p>
+      <div class="report-note">
+        <b>Petunjuk:</b> Pembelian token dijumlahkan dari seluruh transaksi dalam periode terpilih. Pemakaian dan biaya hanya dihitung pada tanggal yang sudah memiliki saldo akhir. Baris yang belum memiliki saldo akhir tetap ditampilkan agar transaksi pembelian tidak terlewat.
+      </div>
     </div>
   </section>
 
@@ -972,6 +1038,19 @@ function getReportFilteredRecords(){
 
 function renderReports(){
   const data=getReportFilteredRecords();
+  const completed=data.filter(r=>getUsage(r)!==null);
+  const totalPurchase=data.reduce((sum,r)=>sum+Number(r.purchase||0),0);
+  const totalUsage=completed.reduce((sum,r)=>sum+Number(getUsage(r)||0),0);
+  const totalCost=completed.reduce((sum,r)=>sum+Number(getCost(r)||0),0);
+  const completedDays=new Set(completed.map(r=>r.date)).size;
+  const averageUsage=completedDays?totalUsage/completedDays:0;
+
+  $("reportTotalPurchase").textContent=rupiah(totalPurchase);
+  $("reportTotalUsage").textContent=number(totalUsage)+" kWh";
+  $("reportTotalCost").textContent=rupiah(totalCost);
+  $("reportAverageUsage").textContent=number(averageUsage)+" kWh";
+  $("reportCompletedDays").textContent=completedDays+" hari tercatat lengkap";
+
   $("reportRows").innerHTML=data.map(r=>{
     const m=getMeter(r.meterId);
     const after=getBalanceAfterTopup(r);
@@ -985,7 +1064,7 @@ function renderReports(){
     return `
       <tr>
         <td>${formatDate(r.date)}</td>
-        <td>${escapeHtml(m.name||r.meterId)} (${escapeHtml(m.meterNumber||"-")})</td>
+        <td><b>${escapeHtml(m.name||r.meterId)}</b><br><span class="hint">${escapeHtml(m.meterNumber||"-")}</span></td>
         <td class="num">${r.opening==null?"-":number(r.opening)}</td>
         <td class="num">${rupiah(r.purchase||0)}</td>
         <td class="num">${number(r.tokenKwh||0)}</td>
@@ -997,8 +1076,8 @@ function renderReports(){
         <td>${escapeHtml(r.note||"-")}</td>
         <td>${actions}</td>
       </tr>`;
-  }).join("")||'<tr><td colspan="12">Belum ada data laporan.</td></tr>';
-  $("reportCount").textContent="Menampilkan "+data.length+" baris laporan.";
+  }).join("")||'<tr><td colspan="12">Belum ada data laporan pada periode ini.</td></tr>';
+  $("reportCount").textContent="Menampilkan "+data.length+" baris · "+completed.length+" hari-meter memiliki saldo akhir.";
 }
 
 /* DATA METER */
@@ -1428,6 +1507,95 @@ function exportCsv(){
   URL.revokeObjectURL(url);
 }
 
+/* EXPORT PDF - MENGIKUTI FILTER LAPORAN */
+function exportPdf(){
+  const data=getReportFilteredRecords();
+  if(!data.length){alert("Tidak ada data laporan pada periode yang dipilih.");return;}
+  if(!window.jspdf||!window.jspdf.jsPDF){
+    alert("Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    return;
+  }
+
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:"a3"});
+  if(typeof pdf.autoTable!=="function"){
+    alert("Komponen tabel PDF belum termuat. Muat ulang halaman dan coba kembali.");
+    return;
+  }
+
+  const start=$("reportStart").value||"Semua tanggal";
+  const end=$("reportEnd").value||"Sekarang";
+  const meterId=$("reportMeter").value||"all";
+  const meterLabel=meterId==="all"?"Semua Meter":(getMeter(meterId).name||meterId)+" - "+(getMeter(meterId).meterNumber||"");
+  const completed=data.filter(r=>getUsage(r)!==null);
+  const totalPurchase=data.reduce((sum,r)=>sum+Number(r.purchase||0),0);
+  const totalUsage=completed.reduce((sum,r)=>sum+Number(getUsage(r)||0),0);
+  const totalCost=completed.reduce((sum,r)=>sum+Number(getCost(r)||0),0);
+  const days=new Set(completed.map(r=>r.date)).size;
+  const avg=days?totalUsage/days:0;
+  const fmtNum=v=>Number(v||0).toLocaleString("id-ID",{maximumFractionDigits:2});
+  const fmtRp=v=>"Rp"+Number(v||0).toLocaleString("id-ID",{maximumFractionDigits:0});
+
+  pdf.setProperties({
+    title:"Laporan Monitoring Listrik Token - PT Unitama Sarimas",
+    subject:"UPTMS General Affair",
+    author:"PT Unitama Sarimas - General Affair"
+  });
+  pdf.setFont("helvetica","bold");
+  pdf.setFontSize(17);
+  pdf.text("LAPORAN MONITORING LISTRIK TOKEN",14,15);
+  pdf.setFont("helvetica","normal");
+  pdf.setFontSize(10);
+  pdf.text("UNITAMA POWER & TOKEN MONITORING SYSTEM (UPTMS)",14,22);
+  pdf.text("PT UNITAMA SARIMAS - GENERAL AFFAIR",14,28);
+  pdf.text("Periode: "+start+" s.d. "+end,14,35);
+  pdf.text("Meter: "+meterLabel,14,41);
+
+  pdf.setFont("helvetica","bold");
+  pdf.setFontSize(10);
+  pdf.text("RINGKASAN PERIODE",14,51);
+  pdf.setFont("helvetica","normal");
+  pdf.text("Total Pembelian: "+fmtRp(totalPurchase),14,58);
+  pdf.text("Total Pemakaian: "+fmtNum(totalUsage)+" kWh",95,58);
+  pdf.text("Total Biaya: "+fmtRp(totalCost),180,58);
+  pdf.text("Rata-rata Harian: "+fmtNum(avg)+" kWh",265,58);
+  pdf.text("Hari-meter lengkap: "+completed.length,14,65);
+
+  pdf.autoTable({
+    startY:72,
+    head:[["Tanggal","Nama Meter","Nomor Meter","Saldo Awal (kWh)","Pembelian (Rp)","Token Masuk (kWh)","Saldo Setelah Isi","Saldo Akhir (kWh)","Pemakaian (kWh)","Biaya (Rp)","Nilai Sisa Saldo (Rp)","Keterangan"]],
+    body:data.map(r=>{
+      const m=getMeter(r.meterId);
+      const after=getBalanceAfterTopup(r);
+      const usage=getUsage(r);
+      const cost=getCost(r);
+      const remaining=getRemainingValue(r);
+      return [
+        r.date,m.name||r.meterId,m.meterNumber||"-",
+        r.opening==null?"-":fmtNum(r.opening),fmtRp(r.purchase||0),
+        fmtNum(r.tokenKwh||0),after===null?"-":fmtNum(after),
+        r.closing==null?"-":fmtNum(r.closing),usage===null?"-":fmtNum(usage),
+        cost===null?"-":fmtRp(cost),remaining===null?"-":fmtRp(remaining),r.note||"-"
+      ];
+    }),
+    theme:"grid",
+    styles:{font:"helvetica",fontSize:7,cellPadding:2,overflow:"linebreak",valign:"middle"},
+    headStyles:{fillColor:[7,85,165],textColor:255,fontStyle:"bold",halign:"center"},
+    alternateRowStyles:{fillColor:[246,249,253]},
+    margin:{left:10,right:10,bottom:14},
+    didDrawPage:function(){
+      const page=pdf.internal.getNumberOfPages();
+      const pageHeight=pdf.internal.pageSize.getHeight();
+      pdf.setFontSize(8);
+      pdf.setTextColor(100);
+      pdf.text("UPTMS - PT Unitama Sarimas | Halaman "+page,14,pageHeight-7);
+    }
+  });
+
+  const safeMeter=meterId==="all"?"Semua_Meter":(getMeter(meterId).name||"Meter").replace(/[^a-z0-9_-]/gi,"_");
+  pdf.save("Laporan_UPTMS_"+safeMeter+"_"+today()+".pdf");
+}
+
 /* NAVIGASI */
 function showTab(id){
   const sections=["dashboardSection","inputSection","reportSection","meterSection","activitySection"];
@@ -1546,7 +1714,10 @@ $("resetInputBtn").addEventListener("click",resetInputForm);
   $(id).addEventListener("change",renderReports);
 });
 $("applyReportBtn").addEventListener("click",renderReports);
-$("exportCsvBtn").addEventListener("click",exportCsv);
+const exportCsvButton=$("exportCsvBtn");
+const exportPdfButton=$("exportPdfBtn");
+if(exportCsvButton)exportCsvButton.addEventListener("click",exportCsv);
+if(exportPdfButton)exportPdfButton.addEventListener("click",exportPdf);
 
 /* EDIT / HAPUS LAPORAN */
 $("reportRows").addEventListener("click",e=>{
