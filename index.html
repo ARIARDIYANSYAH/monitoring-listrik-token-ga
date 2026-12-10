@@ -1025,11 +1025,18 @@ function renderChart(data,selectedMeterId="all"){
   });
 }
 
-/* LAPORAN */
+/* LAPORAN - FILTER BARU DITERAPKAN SETELAH TOMBOL DITEKAN */
+let appliedReportFilters=null;
 function getReportFilteredRecords(){
-  const start=$("reportStart").value;
-  const end=$("reportEnd").value;
-  const meterId=$("reportMeter").value||"all";
+  // Simpan filter awal saat laporan pertama kali dimuat.
+  if(!appliedReportFilters){
+    appliedReportFilters={
+      start:$("reportStart").value,
+      end:$("reportEnd").value,
+      meterId:$("reportMeter").value||"all"
+    };
+  }
+  const {start,end,meterId}=appliedReportFilters;
   return getUniqueDailyRecords().filter(r=>
     (!start||r.date>=start)&&(!end||r.date<=end)&&
     (meterId==="all"||r.meterId===meterId)
@@ -1328,6 +1335,22 @@ async function saveMorningReading(){
   }
 
   const meter=getMeter(meterId);
+  const purchasePreview=purchaseRaw===""?0:Number(purchaseRaw);
+  const tokenPreview=round2(purchasePreview/Number(meter.tariff||1479));
+  const confirmSave=confirm(
+    "KONFIRMASI SIMPAN DATA\n\n"+
+    `Tanggal: ${formatDate(readingDate)}\n`+
+    `Meter: ${meter.name} (${meter.meterNumber||"-"})\n`+
+    `Saldo: ${number(morningBalance)} kWh\n`+
+    `Pembelian token: ${rupiah(purchasePreview)}\n`+
+    `Token masuk: ${number(tokenPreview)} kWh\n\n`+
+    "Apakah Anda yakin ingin menyimpan data ini?\n\n"+
+    "Pilih OK untuk YA, atau Batal untuk TIDAK."
+  );
+  if(!confirmSave){
+    showMessage("inputMessage","Penyimpanan dibatalkan. Data belum disimpan.","warn");
+    return;
+  }
   const tariff=Number(meter.tariff||1479);
   const previousDate=addDays(readingDate,-1);
   const previous=findDailyRecord(meterId,previousDate);
@@ -1709,11 +1732,21 @@ $("resetInputBtn").addEventListener("click",resetInputForm);
   $(id).addEventListener("change",renderDashboard);
 });
 
-/* FILTER LAPORAN */
-["reportStart","reportEnd","reportMeter"].forEach(id=>{
-  $(id).addEventListener("change",renderReports);
+/* FILTER LAPORAN - TANGGAL/METER TIDAK MENGUBAH HASIL SEBELUM DIKLIK */
+$("applyReportBtn").addEventListener("click",()=>{
+  const start=$("reportStart").value;
+  const end=$("reportEnd").value;
+  if(start&&end&&start>end){
+    alert("Periode mulai tidak boleh melewati periode akhir.");
+    return;
+  }
+  appliedReportFilters={
+    start,
+    end,
+    meterId:$("reportMeter").value||"all"
+  };
+  renderReports();
 });
-$("applyReportBtn").addEventListener("click",renderReports);
 const exportCsvButton=$("exportCsvBtn");
 const exportPdfButton=$("exportPdfBtn");
 if(exportCsvButton)exportCsvButton.addEventListener("click",exportCsv);
